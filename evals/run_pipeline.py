@@ -29,10 +29,21 @@ sys.path.insert(0, str(REPO / "server" / "src"))
 from preflight_mcp import server  # noqa: E402
 
 
-def scenario_env(expected: dict) -> dict:
+# --traces real_L4 replays real GPU recordings (evals/traces/real_L4/<scenario>.json, from evals/modal_gpu.py) instead
+# of the synthetic traces named in expected.yaml; scenarios without a recording keep their synthetic trace.
+TRACES = os.environ.get("PREFLIGHT_EVAL_TRACES", "")
+
+
+def trace_for(name: str, expected: dict) -> str | None:
+    if TRACES and (real := EVALS / "traces" / TRACES / f"{name}.json").exists():
+        return str(real)
+    return str(EVALS / "traces" / expected["trace"]) if expected.get("trace") else None
+
+
+def scenario_env(name: str, expected: dict) -> dict:
     env = {"PREFLIGHT_ADAPTER": "mock", "PATH": f"{EVALS / '.venv' / 'bin'}:{os.environ['PATH']}"}
-    if expected.get("trace"):
-        env["PREFLIGHT_MOCK_TRACE"] = str(EVALS / "traces" / expected["trace"])
+    if trace := trace_for(name, expected):
+        env["PREFLIGHT_MOCK_TRACE"] = trace
     if expected.get("fake_sacct"):
         env["PATH"] = f"{EVALS / 'bin'}:{env['PATH']}"
     return env
@@ -69,7 +80,7 @@ def run_one(name: str, subset: int | None, modes: list[str]) -> dict:
     work = Path(tempfile.mkdtemp(prefix=f"pf-{name}-")) / "project"
     shutil.copytree(base / "project", work)
     old_env = dict(os.environ)
-    os.environ.update(scenario_env(expected))
+    os.environ.update(scenario_env(name, expected))
     os.chdir(work)
     out = {"scenario": name, "description": expected.get("description")}
     try:
@@ -130,7 +141,10 @@ def main():
     p.add_argument("--only", default="", help="substring filter on scenario names")
     p.add_argument("--subset", type=int, default=None)
     p.add_argument("--out", default=str(EVALS / "results" / "pipeline.json"))
+    p.add_argument("--traces", default="", help="e.g. real_L4: replay real GPU recordings where they exist")
     args = p.parse_args()
+    global TRACES
+    TRACES = args.traces or TRACES
     names = sorted(d.name for d in (EVALS / "scenarios").iterdir() if d.is_dir() and args.only in d.name)
     results = []
     for name in names:

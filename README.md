@@ -92,14 +92,21 @@ uv venv --python 3.12 evals/.venv && VIRTUAL_ENV=evals/.venv uv pip install torc
 | Command | What it measures | Output |
 |---|---|---|
 | `evals/.venv/bin/python evals/hook_eval.py --baseline-ref main` | Launch-guard precision and recall on 86 labeled commands, old vs new hook | `evals/results/hook_eval.json` |
-| `evals/.venv/bin/python evals/run_pipeline.py` | Detection of planted problems in 15 scenarios by the tools alone (no LLM), with the true job size vs rules only | `evals/results/pipeline.json` |
+| `evals/.venv/bin/python evals/run_pipeline.py [--traces real_L4]` | Detection of planted problems in 15 scenarios by the tools alone (no LLM), with the true job size vs rules only | `evals/results/pipeline.json` |
 | `evals/.venv/bin/python evals/run_accuracy.py` | Estimate vs actual runtime on 12 jobs that are run in full, plus a naive baseline | `evals/results/accuracy_laptop-cpu.json` |
-| `evals/.venv/bin/python evals/run_agent.py` | Claude Code end to end on the 15 scenarios, with Preflight and without (baseline) | `evals/results/agent_runs/` |
+| `evals/.venv/bin/python evals/run_agent.py [--traces real_L4]` | Claude Code end to end on the 15 scenarios, with Preflight and without (baseline) | `evals/results/agent_runs/` |
 | `evals/.venv/bin/python evals/judge.py` | LLM judge scores for each agent run against the ground truth, and the summary table | `evals/results/agent_summary.json` |
-| `modal run evals/modal_gpu.py` | Tests, estimate accuracy and real telemetry traces on a real NVIDIA GPU | `evals/results/accuracy_gpu-*.json` |
+| `modal run evals/modal_gpu.py` | On real NVIDIA GPUs (one per job): tests; estimate accuracy and diagnosis for 8 benchmark jobs and 14 real-data jobs; real telemetry traces of the GPU scenarios | `evals/results/accuracy_gpu-*.json`, `evals/traces/real_*/` |
 
 Scenarios live in `evals/scenarios/<name>/`: `project/` is what the agent sees, `expected.yaml` is the ground truth.
-GPU behaviour in scenarios comes from traces in `evals/traces/`; the synthetic ones are labeled as such.
+GPU behaviour in scenarios comes from traces in `evals/traces/`; the synthetic ones are labeled as such, and
+`--traces real_L4` swaps in real recordings from the Modal run.
+
+Real-data jobs live in `evals/realdata/`: four scripts written in the style of lab code (image classification, sleep
+staging from EEG, text classification, sentence embeddings) run as 14 jobs on 8 public datasets: PathMNIST,
+BloodMNIST, DermaMNIST and OrganAMNIST (MedMNIST v2), EuroSAT, Sleep-EDF, GoEmotions and TweetEval. Each job has the
+sbatch file a researcher would submit. `evals/realdata/prepare_data.py` downloads the data;
+`evals/accuracy_configs_realdata.yaml` lists the jobs.
 
 ## AI-generated and human-written code
 

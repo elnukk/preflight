@@ -1,0 +1,31 @@
+# Preflight study file. This is the only file you need to edit.
+# Preflight reads it before every check. Fill in what you know and leave the rest blank.
+
+# A short name for this experiment.
+name: sleep-staging-cnn
+
+# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.
+goal: Train a single-channel EEG sleep-stage classifier to score our lab's overnight recordings
+
+# Things Preflight must never suggest changing, in your own words.
+must_not_change: [the EEG channel, the 30-second epoch length, which people are held out for validation]
+
+# Result files that must come out the same after any speed-up, and how much each number may move.
+outputs:
+  - path: results/metrics.json
+    metrics:
+      val_balanced_acc: 0.02
+
+# The most you want to spend on one run. Leave blank for no limit.
+budget:
+  gpu_hours:
+  dollars:
+
+# Your cluster's prices and power figures (defaults are rough guesses).
+cluster:
+  dollars_per_gpu_hour: 2.0
+  gpu_watts: 72             # NVIDIA L4 rated power
+  datacenter_overhead: 1.3
+  kg_co2_per_kwh: 0.2
+
+launch_guard: warn

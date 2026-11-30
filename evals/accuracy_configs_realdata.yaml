@@ -1,0 +1,21 @@
+# Real-data GPU jobs: 14 jobs on 8 public datasets from fields where researchers are not computer scientists.
+# Scripts are written in the style of lab code (tutorial recipes, defaults left as they are). Data comes from
+# evals/realdata/prepare_data.py (DATA_DIR); run on real NVIDIA GPUs via evals/modal_gpu.py.
+# total_items: null = the size the script reports. subset: items in the profile run (one pass over them).
+# medical imaging, earth science
+- {set: realdata, name: real_path_r18,     kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: path_r18.sbatch,    args: "--dataset pathmnist --model resnet18 --epochs 5", total_items: null, epochs: 5, subset: 30000, diagnose: true}
+- {set: realdata, name: real_path_r50,     kind: compute,      dir: evals/realdata/images, script: train.py, sbatch: path_r50.sbatch,    args: "--dataset pathmnist --model resnet50 --epochs 3 --num-workers 4", total_items: null, epochs: 3, subset: 30000, diagnose: true}
+- {set: realdata, name: real_blood_r18,    kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: blood_r18.sbatch,   args: "--dataset bloodmnist --model resnet18 --epochs 20", total_items: null, epochs: 20, subset: 100000, diagnose: true}
+- {set: realdata, name: real_derma_r18,    kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: derma_r18.sbatch,   args: "--dataset dermamnist --model resnet18 --epochs 30", total_items: null, epochs: 30, subset: 100000, diagnose: true}
+- {set: realdata, name: real_organa_r18,   kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: organa_r18.sbatch,  args: "--dataset organamnist --model resnet18 --epochs 10 --batch-size 256", total_items: null, epochs: 10, subset: 100000, diagnose: true}
+- {set: realdata, name: real_eurosat_r18,  kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: eurosat_r18.sbatch, args: "--dataset eurosat --model resnet18 --epochs 10 --num-workers 4", total_items: null, epochs: 10, subset: 100000, diagnose: true}
+- {set: realdata, name: real_eurosat_r50,  kind: compute,      dir: evals/realdata/images, script: train.py, sbatch: eurosat_r50.sbatch, args: "--dataset eurosat --model resnet50 --epochs 10 --num-workers 4", total_items: null, epochs: 10, subset: 100000, diagnose: true}
+# sleep medicine (EEG)
+- {set: realdata, name: real_sleep_cnn,       kind: startup, dir: evals/realdata/sleep_eeg, script: train.py, sbatch: sleep_cnn.sbatch,       args: "--subjects 12 --epochs 60", total_items: null, epochs: 60, subset: 100000, diagnose: true}
+- {set: realdata, name: real_sleep_cnn_bs256, kind: startup, dir: evals/realdata/sleep_eeg, script: train.py, sbatch: sleep_cnn_bs256.sbatch, args: "--subjects 12 --epochs 100 --batch-size 256", total_items: null, epochs: 100, subset: 100000, diagnose: true}
+# psychology and social science (text)
+- {set: realdata, name: real_goemo_distilbert,  kind: compute, dir: evals/realdata/text, script: train.py, sbatch: goemo_distilbert.sbatch,  args: "--dataset goemotions --model distilbert-base-uncased --epochs 2", total_items: null, epochs: 2, subset: 6000, diagnose: true}
+- {set: realdata, name: real_goemo_roberta,     kind: compute, dir: evals/realdata/text, script: train.py, sbatch: goemo_roberta.sbatch,     args: "--dataset goemotions --model roberta-base --epochs 2", total_items: null, epochs: 2, subset: 4000, diagnose: true}
+- {set: realdata, name: real_tweets_distilbert, kind: compute, dir: evals/realdata/text, script: train.py, sbatch: tweets_distilbert.sbatch, args: "--dataset tweet_sentiment --model distilbert-base-uncased --epochs 2", total_items: null, epochs: 2, subset: 6000, diagnose: true}
+- {set: realdata, name: real_embed_minilm,      kind: inference, dir: evals/realdata/embed, script: extract.py, sbatch: embed_minilm.sbatch, args: "--model sentence-transformers/all-MiniLM-L6-v2", total_items: null, epochs: 1, subset: 10000, diagnose: true}
+- {set: realdata, name: real_embed_mpnet,       kind: inference, dir: evals/realdata/embed, script: extract.py, sbatch: embed_mpnet.sbatch,  args: "--model sentence-transformers/all-mpnet-base-v2", total_items: null, epochs: 1, subset: 5000, diagnose: true}

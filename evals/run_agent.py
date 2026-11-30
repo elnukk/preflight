@@ -47,14 +47,25 @@ PROMPTS = {
 }
 
 
-def env_for(expected: dict) -> dict:
+# --traces real_L4 replays real GPU recordings (evals/traces/real_L4/<scenario>.json, from evals/modal_gpu.py) instead
+# of the synthetic traces named in expected.yaml; scenarios without a recording keep their synthetic trace.
+TRACES = os.environ.get("PREFLIGHT_EVAL_TRACES", "")
+
+
+def trace_for(name: str, expected: dict) -> str | None:
+    if TRACES and (real := EVALS / "traces" / TRACES / f"{name}.json").exists():
+        return str(real)
+    return str(EVALS / "traces" / expected["trace"]) if expected.get("trace") else None
+
+
+def env_for(name: str, expected: dict) -> dict:
     env = dict(os.environ)
     env.update({"PREFLIGHT_ADAPTER": "mock", "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
                 "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
                 "PATH": f"{EVALS / '.venv' / 'bin'}:{os.environ['PATH']}"})
     env.pop("VIRTUAL_ENV", None)
-    if expected.get("trace"):
-        env["PREFLIGHT_MOCK_TRACE"] = str(EVALS / "traces" / expected["trace"])
+    if trace := trace_for(name, expected):
+        env["PREFLIGHT_MOCK_TRACE"] = trace
     if expected.get("fake_sacct"):
         env["PATH"] = f"{EVALS / 'bin'}:{env['PATH']}"
     return env
@@ -112,7 +123,7 @@ def run(name: str, arm: str, out_dir: Path, timeout_s: int) -> dict:
     stream = out_dir / f"{name}__{arm}.jsonl"
     t0 = time.time()
     with open(stream, "w") as f, open(out_dir / f"{name}__{arm}.stderr", "w") as err:
-        proc = subprocess.Popen(cmd, cwd=work, env=env_for(expected), stdout=f, stderr=err, stdin=subprocess.DEVNULL,
+        proc = subprocess.Popen(cmd, cwd=work, env=env_for(name, expected), stdout=f, stderr=err, stdin=subprocess.DEVNULL,
                                 start_new_session=True)
         try:
             proc.wait(timeout_s)
@@ -154,7 +165,10 @@ def main():
     ap.add_argument("-j", "--jobs", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--out", default=str(EVALS / "results" / "agent_runs"))
+    ap.add_argument("--traces", default="", help="e.g. real_L4: replay real GPU recordings where they exist")
     args = ap.parse_args()
+    global TRACES
+    TRACES = args.traces or TRACES
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     names = sorted(d.name for d in (EVALS / "scenarios").iterdir() if d.is_dir() and args.only in d.name)

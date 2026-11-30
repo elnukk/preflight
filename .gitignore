@@ -10,3 +10,4 @@ benchmarks/**/results/
 evals/.venv/
 *.pt
 checkpoint.json
+evals/realdata/data/
