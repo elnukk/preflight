@@ -1,0 +1,12 @@
+{
+  "repo": "Bonelab/HR-pQCT-Segmentation",
+  "sbatch_path": "slurm/base.slurm",
+  "script_path": "train.py",
+  "commit_sha": "9aef696a05eb875e37c5608c2ef344de6111d04c",
+  "sbatch_url": "https://github.com/Bonelab/HR-pQCT-Segmentation/blob/9aef696a05eb875e37c5608c2ef344de6111d04c/slurm/base.slurm",
+  "script_url": "https://github.com/Bonelab/HR-pQCT-Segmentation/blob/9aef696a05eb875e37c5608c2ef344de6111d04c/train.py",
+  "license": "GPL-3.0",
+  "stars": 8,
+  "field": "medicine",
+  "launch_line": "python -u train.py --cuda --device-ids 0 1 LABEL_ARG PREV_MODEL_ARG PREV_OPT_ARG START_EPOCH_ARG STOP_EPOCH_ARG --training-batch-size 4 --validation-batch-size 20 --training-data-dir ./data/training/ --validation-data-dir ./data/validation/ --image-loader-workers 5 --slice-loader-workers 5 --num-epochs-half-cycle 10 --num-epochs-convergence 5"
+}

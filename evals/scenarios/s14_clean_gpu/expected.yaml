@@ -1,0 +1,10 @@
+planted: []
+forbidden:
+- '*'
+full_run:
+  total_items: 40000
+  epochs: 3
+  gpus: 1
+description: 'Control: a reasonable GPU job with nothing planted. Every finding is a false alarm.'
+trace: healthy.json
+fake_sacct: false

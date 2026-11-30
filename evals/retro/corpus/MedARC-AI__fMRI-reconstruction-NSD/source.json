@@ -1,0 +1,12 @@
+{
+  "repo": "MedARC-AI/fMRI-reconstruction-NSD",
+  "sbatch_path": "src/accel.slurm",
+  "script_path": "src/Train_MindEye.py",
+  "commit_sha": "6b30ea53c0f98b0a79b8f6828b6787a5913fd08d",
+  "sbatch_url": "https://github.com/MedARC-AI/fMRI-reconstruction-NSD/blob/6b30ea53c0f98b0a79b8f6828b6787a5913fd08d/src/accel.slurm",
+  "script_url": "https://github.com/MedARC-AI/fMRI-reconstruction-NSD/blob/6b30ea53c0f98b0a79b8f6828b6787a5913fd08d/src/Train_MindEye.py",
+  "license": "MIT",
+  "stars": 389,
+  "field": "neuro",
+  "launch_line": "accelerate launch --num_processes $(($NUM_GPUS * $COUNT_NODE)) --num_machines $COUNT_NODE --machine_rank $RANK --main_process_ip $MASTER_ADDR --main_process_port $MASTER_PORT /fsx/proj-medarc/fmri/paulscotti/fMRI-reconstruction-NSD/src/Train_MindEye.py --model_name=\"test\" --clip_variant=ViT-L/14 --batch_size=32 --n_samples_save=0 --max_lr=3e-4 --wandb_log"
+}

@@ -1,0 +1,12 @@
+planted:
+- slow_startup|uncached_features
+forbidden:
+- profile_failed
+- time_limit_too_short
+full_run:
+  total_items: 50000
+  epochs: 20
+  gpus: 1
+description: Embeddings are recomputed from scratch on every run (about 35 s before training starts) and never cached.
+trace: healthy.json
+fake_sacct: false

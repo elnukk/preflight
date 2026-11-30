@@ -1,0 +1,12 @@
+{
+  "repo": "tum-vision/tandem",
+  "sbatch_path": "cva_mvsnet/train.sbatch",
+  "script_path": "cva_mvsnet/train.py",
+  "commit_sha": "f8816c7d9a92b29e84e3d9055c2d3e28056e4a37",
+  "sbatch_url": "https://github.com/tum-vision/tandem/blob/f8816c7d9a92b29e84e3d9055c2d3e28056e4a37/cva_mvsnet/train.sbatch",
+  "script_url": "https://github.com/tum-vision/tandem/blob/f8816c7d9a92b29e84e3d9055c2d3e28056e4a37/cva_mvsnet/train.py",
+  "license": null,
+  "stars": 951,
+  "field": "vision",
+  "launch_line": "srun python train.py --config $config $EXP_DIR TRAIN.DEVICE slurm-ddp $@"
+}

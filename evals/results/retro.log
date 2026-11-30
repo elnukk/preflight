@@ -1,0 +1,16 @@
+{
+ "scripts": 23,
+ "scripts_with_any_finding": 22,
+ "scripts_with_failure_risk": 7,
+ "findings_per_script_mean": 1.43,
+ "finding_counts": {
+  "no_subset_flag": 22,
+  "no_checkpoint": 7,
+  "uncached_features": 2,
+  "gpu_requested_unused": 2
+ },
+ "gpu_jobs": 15,
+ "requested_gpu_hours_total": 973.0,
+ "gpu_hours_at_risk_upper_bound": 212.0,
+ "note": "static checks only (no profile); 'at risk' counts the requested GPU-hours of jobs whose GPU is never used or that run over 2 h without checkpoints, so it is an upper bound"
+}

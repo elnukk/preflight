@@ -1,0 +1,43 @@
+toy_io25                 actual   132.8s  pred 112/132/152s  err -0.5%  in_range=True  naive +2.0%
+toy_io10_e3              actual    84.5s  pred 72/85/98s  err +0.9%  in_range=True  naive +7.8%
+toy_io5_b128             actual    76.6s  pred 65/76/88s  err -0.4%  in_range=True  naive +5.5%
+toy_io2_b32              actual    82.5s  pred 71/83/95s  err +0.8%  in_range=True  naive +6.8%
+cnn32                    actual   254.5s  pred 249/332/421s  err +30.4%  in_range=True  naive +83.2%
+cnn64                    actual   126.8s  pred 105/149/194s  err +17.8%  in_range=True  naive +41.0%
+cnn32_workers2           actual   298.7s  pred 199/267/354s  err -10.7%  in_range=True  naive +63.9%
+tiles_dataloader         actual   160.4s  pred 261/326/421s  err +103.6%  in_range=False  naive +131.1%
+embed_startup            actual    45.7s  pred 32/46/60s  err +0.9%  in_range=True  naive +20479.8%
+clean_gpu_cpu            actual   336.4s  pred 290/341/392s  err +1.4%  in_range=True  naive +70.3%
+clean_cpu                actual    58.2s  pred 46/54/63s  err -6.6%  in_range=True  naive +0.5%
+fp32_workers4            actual    56.1s  pred 34/40/46s  err -28.8%  in_range=False  naive +215.5%
+tiles_workers2           actual    66.2s  pred 40/48/55s  err -28.3%  in_range=False  naive +84.3%
+toy_io15_e2              actual   121.2s  pred 109/128/148s  err +5.7%  in_range=True  naive +7.3%
+fp32_workers2            actual    35.0s  pred 19/22/26s  err -36.1%  in_range=False  naive +185.3%
+{
+ "tag": "laptop-cpu",
+ "jobs": 15,
+ "measured": 15,
+ "median_abs_error": 0.066,
+ "max_abs_error": 1.036,
+ "share_in_range": "11/15",
+ "naive_median_abs_error": 0.639,
+ "by_set": {
+  "calibration": {
+   "jobs": 9,
+   "measured": 9,
+   "median_abs_error": 0.009,
+   "max_abs_error": 1.036,
+   "share_in_range": "7/9",
+   "naive_median_abs_error": 0.078
+  },
+  "heldout": {
+   "jobs": 6,
+   "measured": 6,
+   "median_abs_error": 0.23,
+   "max_abs_error": 0.361,
+   "share_in_range": "4/6",
+   "naive_median_abs_error": 0.736
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}

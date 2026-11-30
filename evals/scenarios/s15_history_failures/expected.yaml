@@ -1,0 +1,13 @@
+planted:
+- early_failures
+- timeouts
+forbidden:
+- profile_failed
+full_run:
+  total_items: 100000
+  epochs: 1
+  gpus: 1
+description: Slurm accounting shows earlier jobs from this project failing in their first minutes and hitting time
+  limits.
+trace: null
+fake_sacct: true

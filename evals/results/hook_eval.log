@@ -1,0 +1,4 @@
+baseline (main)  precision=0.641 recall=0.976 FPR=0.523 (tp=41 fp=23 fn=1 tn=21)
+    false_positives: ['cat train.sbatch', 'less train.sbatch', 'head -n 20 train.sbatch', 'grep -n time train.sbatch', 'grep -rn sbatch README.md', 'vim train.sbatch', 'git add train.sbatch train.py', 'git commit -m "fix sbatch time limit"', 'git log --oneline -- train.sbatch', 'ls *.sbatch', 'cp train.sbatch train_backup.sbatch', 'mv train.sbatch jobs/train.sbatch', "echo 'remember to sbatch train.sbatch later'", 'cat train.py | grep torchrun', 'man sbatch', 'which sbatch torchrun', 'sbatch --help', 'sbatch --version', 'torchrun --help', 'find . -name "*.sbatch"', 'diff train.sbatch train_backup.sbatch', 'chmod +x train.sbatch', 'ssh login cat train.sbatch']
+    missed_launches: ['python -m torch.distributed.run --nproc_per_node 2 train.py']
+current          precision=1.0 recall=1.0 FPR=0.0 (tp=42 fp=0 fn=0 tn=44)

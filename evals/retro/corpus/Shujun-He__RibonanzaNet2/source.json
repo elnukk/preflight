@@ -1,0 +1,12 @@
+{
+  "repo": "Shujun-He/RibonanzaNet2",
+  "sbatch_path": "job.sh",
+  "script_path": "run.py",
+  "commit_sha": "bf1eb36df4613d1d24130bfc6e0716cf0b79eaa5",
+  "sbatch_url": "https://github.com/Shujun-He/RibonanzaNet2/blob/bf1eb36df4613d1d24130bfc6e0716cf0b79eaa5/job.sh",
+  "script_url": "https://github.com/Shujun-He/RibonanzaNet2/blob/bf1eb36df4613d1d24130bfc6e0716cf0b79eaa5/run.py",
+  "license": "MIT",
+  "stars": 1,
+  "field": "biology",
+  "launch_line": "/lustre/fs0/scratch/shujun/miniconda3/envs/torch/bin/accelerate launch --config_file FSDP.yaml run.py"
+}

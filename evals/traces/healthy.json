@@ -1,0 +1,223 @@
+{
+ "gpu_name": "NVIDIA A100-SXM4-40GB (synthetic)",
+ "pattern": "healthy",
+ "note": "Synthetic trace for scenario evals; replace with a real recording (preflight-record) after the GPU runs.",
+ "samples": [
+  [
+   {
+    "gpu": 0,
+    "util_pct": 78,
+    "mem_used_mb": 26781,
+    "mem_total_mb": 40960,
+    "power_w": 311
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 91,
+    "mem_used_mb": 27101,
+    "mem_total_mb": 40960,
+    "power_w": 348
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 93,
+    "mem_used_mb": 27119,
+    "mem_total_mb": 40960,
+    "power_w": 312
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 90,
+    "mem_used_mb": 26713,
+    "mem_total_mb": 40960,
+    "power_w": 318
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 83,
+    "mem_used_mb": 27049,
+    "mem_total_mb": 40960,
+    "power_w": 315
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 90,
+    "mem_used_mb": 26872,
+    "mem_total_mb": 40960,
+    "power_w": 296
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 90,
+    "mem_used_mb": 26760,
+    "mem_total_mb": 40960,
+    "power_w": 322
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 75,
+    "mem_used_mb": 27134,
+    "mem_total_mb": 40960,
+    "power_w": 273
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 85,
+    "mem_used_mb": 26890,
+    "mem_total_mb": 40960,
+    "power_w": 322
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 77,
+    "mem_used_mb": 27076,
+    "mem_total_mb": 40960,
+    "power_w": 332
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 84,
+    "mem_used_mb": 26494,
+    "mem_total_mb": 40960,
+    "power_w": 362
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 86,
+    "mem_used_mb": 26666,
+    "mem_total_mb": 40960,
+    "power_w": 365
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 85,
+    "mem_used_mb": 26517,
+    "mem_total_mb": 40960,
+    "power_w": 322
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 84,
+    "mem_used_mb": 26859,
+    "mem_total_mb": 40960,
+    "power_w": 324
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 89,
+    "mem_used_mb": 26944,
+    "mem_total_mb": 40960,
+    "power_w": 317
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 91,
+    "mem_used_mb": 26885,
+    "mem_total_mb": 40960,
+    "power_w": 335
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 80,
+    "mem_used_mb": 26696,
+    "mem_total_mb": 40960,
+    "power_w": 321
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 85,
+    "mem_used_mb": 26417,
+    "mem_total_mb": 40960,
+    "power_w": 329
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 87,
+    "mem_used_mb": 26499,
+    "mem_total_mb": 40960,
+    "power_w": 327
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 86,
+    "mem_used_mb": 27150,
+    "mem_total_mb": 40960,
+    "power_w": 365
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 89,
+    "mem_used_mb": 26481,
+    "mem_total_mb": 40960,
+    "power_w": 333
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 84,
+    "mem_used_mb": 26918,
+    "mem_total_mb": 40960,
+    "power_w": 344
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 82,
+    "mem_used_mb": 26803,
+    "mem_total_mb": 40960,
+    "power_w": 340
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "util_pct": 86,
+    "mem_used_mb": 27191,
+    "mem_total_mb": 40960,
+    "power_w": 332
+   }
+  ]
+ ]
+}

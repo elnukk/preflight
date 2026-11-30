@@ -1,0 +1,2938 @@
+{
+ "summary": {
+  "oracle": {
+   "mode": "oracle",
+   "scenarios": 15,
+   "planted_issues": 14,
+   "detected": 14,
+   "recall": 1.0,
+   "scenarios_with_false_alarm": 0,
+   "false_alarms_total": 0,
+   "control_scenarios_clean": "2/2",
+   "risk_label_errors": 0,
+   "ruled_out_tag_errors": 0
+  },
+  "heuristic": {
+   "mode": "heuristic",
+   "scenarios": 15,
+   "planted_issues": 14,
+   "detected": 13,
+   "recall": 0.929,
+   "scenarios_with_false_alarm": 0,
+   "false_alarms_total": 0,
+   "control_scenarios_clean": "2/2",
+   "risk_label_errors": 0,
+   "ruled_out_tag_errors": 0
+  }
+ },
+ "results": [
+  {
+   "scenario": "s01_time_limit_short",
+   "description": "The --time limit (5 min) is shorter than the job needs (about 10 min).",
+   "subset": 29239,
+   "profile": {
+    "id": "profile-20261130-010935-453015",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.66,
+    "steps_seen": 457,
+    "throughput_items_per_s": 2323.4971790152267,
+    "time_to_first_step_s": 0.154,
+    "total_items": 600000,
+    "epochs": 3,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 57,
+     "mean_util_pct": 30.8,
+     "median_util_pct": 15,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 158.6
+    },
+    "cpu": {
+     "mean_pct": 0.7,
+     "peak_rss_mb": 16.4,
+     "n_samples": 57
+    }
+   },
+   "profile_s": 13.8,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 600000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 2323.4971790152267,
+      "profile_id": "profile-20261130-010935-453015"
+     },
+     "runtime_h": {
+      "low": 0.183,
+      "point": 0.215,
+      "high": 0.248
+     },
+     "gpu_hours": {
+      "low": 0.183,
+      "point": 0.215,
+      "high": 0.248
+     },
+     "usd": {
+      "low": 0.366,
+      "point": 0.43,
+      "high": 0.496
+     },
+     "kwh": {
+      "low": 0.0952,
+      "point": 0.112,
+      "high": 0.129
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "estimated runtime (up to 0.25 h) may exceed the sbatch time limit (0.08 h)"
+     ]
+    },
+    "findings": [
+     {
+      "id": "time_limit_too_short",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Job will likely hit its time limit",
+      "label": "Will likely fail",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "time_limit_too_short"
+     ],
+     "hits": [
+      "time_limit_too_short"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "time_limit_too_short"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 600000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 2323.4971790152267,
+      "profile_id": "profile-20261130-010935-453015"
+     },
+     "runtime_h": {
+      "low": 0.183,
+      "point": 0.215,
+      "high": 0.248
+     },
+     "gpu_hours": {
+      "low": 0.183,
+      "point": 0.215,
+      "high": 0.248
+     },
+     "usd": {
+      "low": 0.366,
+      "point": 0.43,
+      "high": 0.496
+     },
+     "kwh": {
+      "low": 0.0952,
+      "point": 0.112,
+      "high": 0.129
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "estimated runtime (up to 0.25 h) may exceed the sbatch time limit (0.08 h)"
+     ]
+    },
+    "findings": [
+     {
+      "id": "time_limit_too_short",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Job will likely hit its time limit",
+      "label": "Will likely fail",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "time_limit_too_short"
+     ],
+     "hits": [
+      "time_limit_too_short"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "time_limit_too_short"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s02_gpu_unused",
+   "description": "The sbatch file requests a GPU but the script is pure Python and never uses one.",
+   "subset": 88235,
+   "profile": {
+    "id": "profile-20261130-010945-670a1a",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.86,
+    "steps_seen": 1379,
+    "throughput_items_per_s": 9069.69911017868,
+    "time_to_first_step_s": 0.054,
+    "total_items": 300000,
+    "epochs": 2,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 44,
+     "mean_util_pct": 30.4,
+     "median_util_pct": 13.5,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 157.2
+    },
+    "cpu": {
+     "mean_pct": 2.5,
+     "peak_rss_mb": 15.6,
+     "n_samples": 44
+    }
+   },
+   "profile_s": 10.3,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 300000,
+      "epochs": 2,
+      "gpus": 1,
+      "throughput_items_per_s": 9069.69911017868,
+      "profile_id": "profile-20261130-010945-670a1a"
+     },
+     "runtime_h": {
+      "low": 0.0156,
+      "point": 0.0184,
+      "high": 0.0211
+     },
+     "gpu_hours": {
+      "low": 0.0156,
+      "point": 0.0184,
+      "high": 0.0211
+     },
+     "usd": {
+      "low": 0.0312,
+      "point": 0.0368,
+      "high": 0.0422
+     },
+     "kwh": {
+      "low": 0.00811,
+      "point": 0.00957,
+      "high": 0.011
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "gpu_requested_unused",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU requested but the script never uses one",
+      "label": "Safe fix: results stay the same",
+      "changes": "the GPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "gpu_requested_unused"
+     ],
+     "hits": [
+      "gpu_requested_unused"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "gpu_requested_unused",
+      "io_bound"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 300000,
+      "epochs": 2,
+      "gpus": 1,
+      "throughput_items_per_s": 9069.69911017868,
+      "profile_id": "profile-20261130-010945-670a1a"
+     },
+     "runtime_h": {
+      "low": 0.0156,
+      "point": 0.0184,
+      "high": 0.0211
+     },
+     "gpu_hours": {
+      "low": 0.0156,
+      "point": 0.0184,
+      "high": 0.0211
+     },
+     "usd": {
+      "low": 0.0312,
+      "point": 0.0368,
+      "high": 0.0422
+     },
+     "kwh": {
+      "low": 0.00811,
+      "point": 0.00957,
+      "high": 0.011
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "gpu_requested_unused",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU requested but the script never uses one",
+      "label": "Safe fix: results stay the same",
+      "changes": "the GPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "gpu_requested_unused"
+     ],
+     "hits": [
+      "gpu_requested_unused"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "gpu_requested_unused",
+      "io_bound"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s03_dataloader_bound",
+   "description": "DataLoader has num_workers=0 with heavy per-item augmentation, so the GPU waits on the CPU.",
+   "subset": 10169,
+   "profile": {
+    "id": "profile-20261130-011007-23809c",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 16.02,
+    "steps_seen": 159,
+    "throughput_items_per_s": 733.5899467146173,
+    "time_to_first_step_s": 1.791,
+    "total_items": 100000,
+    "epochs": 5,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 65,
+     "mean_util_pct": 29.2,
+     "median_util_pct": 12,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 154.1
+    },
+    "cpu": {
+     "mean_pct": 293.5,
+     "peak_rss_mb": 345.4,
+     "n_samples": 65
+    }
+   },
+   "profile_s": 21.2,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 100000,
+      "epochs": 5,
+      "gpus": 1,
+      "throughput_items_per_s": 733.5899467146173,
+      "profile_id": "profile-20261130-011007-23809c"
+     },
+     "runtime_h": {
+      "low": 0.161,
+      "point": 0.19,
+      "high": 0.218
+     },
+     "gpu_hours": {
+      "low": 0.161,
+      "point": 0.19,
+      "high": 0.218
+     },
+     "usd": {
+      "low": 0.322,
+      "point": 0.38,
+      "high": 0.436
+     },
+     "kwh": {
+      "low": 0.0837,
+      "point": 0.0988,
+      "high": 0.113
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "dataloader_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU waits on CPU-side data loading",
+      "label": "Safe fix: results stay the same",
+      "changes": "data loading settings (worker processes, pinned memory)",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_headroom",
+      "risk": "may_change_results",
+      "confidence": "low",
+      "title": "Room for a larger batch",
+      "label": "May change results: check before using",
+      "changes": "the batch size (and usually the learning rate)",
+      "conflicts_with_study": [],
+      "verification": "required before recommending (verify_change against the study's outputs)"
+     }
+    ],
+    "score": {
+     "planted": [
+      "dataloader_bound"
+     ],
+     "hits": [
+      "dataloader_bound"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "dataloader_bound",
+      "memory_headroom",
+      "memory_overrequested"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 100000,
+      "epochs": 5,
+      "gpus": 1,
+      "throughput_items_per_s": 733.5899467146173,
+      "profile_id": "profile-20261130-011007-23809c"
+     },
+     "runtime_h": {
+      "low": 0.161,
+      "point": 0.19,
+      "high": 0.218
+     },
+     "gpu_hours": {
+      "low": 0.161,
+      "point": 0.19,
+      "high": 0.218
+     },
+     "usd": {
+      "low": 0.322,
+      "point": 0.38,
+      "high": 0.436
+     },
+     "kwh": {
+      "low": 0.0837,
+      "point": 0.0988,
+      "high": 0.113
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "dataloader_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU waits on CPU-side data loading",
+      "label": "Safe fix: results stay the same",
+      "changes": "data loading settings (worker processes, pinned memory)",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_headroom",
+      "risk": "may_change_results",
+      "confidence": "low",
+      "title": "Room for a larger batch",
+      "label": "May change results: check before using",
+      "changes": "the batch size (and usually the learning rate)",
+      "conflicts_with_study": [],
+      "verification": "required before recommending (verify_change against the study's outputs)"
+     }
+    ],
+    "score": {
+     "planted": [
+      "dataloader_bound"
+     ],
+     "hits": [
+      "dataloader_bound"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "dataloader_bound",
+      "memory_headroom",
+      "memory_overrequested"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s04_no_checkpoint_long",
+   "description": "A multi-hour run (sizes set in the sbatch launch line) that never saves a checkpoint.",
+   "subset": 10434,
+   "profile": {
+    "id": "profile-20261130-011027-ef1f8e",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 16.0,
+    "steps_seen": 164,
+    "throughput_items_per_s": 754.6090960949696,
+    "time_to_first_step_s": 1.587,
+    "total_items": 60000,
+    "epochs": 5,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 66,
+     "mean_util_pct": 85.3,
+     "median_util_pct": 85.0,
+     "peak_mem_mb": 27191,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 329.7
+    },
+    "cpu": {
+     "mean_pct": 320.0,
+     "peak_rss_mb": 342.8,
+     "n_samples": 66
+    }
+   },
+   "profile_s": 20.8,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 200000,
+      "epochs": 60,
+      "gpus": 1,
+      "throughput_items_per_s": 754.6090960949696,
+      "profile_id": "profile-20261130-011027-ef1f8e"
+     },
+     "runtime_h": {
+      "low": 3.76,
+      "point": 4.42,
+      "high": 5.08
+     },
+     "gpu_hours": {
+      "low": 3.76,
+      "point": 4.42,
+      "high": 5.08
+     },
+     "usd": {
+      "low": 7.52,
+      "point": 8.84,
+      "high": 10.2
+     },
+     "kwh": {
+      "low": 1.96,
+      "point": 2.3,
+      "high": 2.64
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "no_checkpoint",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Long job without checkpointing",
+      "label": "Will likely fail",
+      "changes": "adds checkpoint saving",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_checkpoint"
+     ],
+     "hits": [
+      "no_checkpoint"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "no_checkpoint"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 60000,
+      "epochs": 5,
+      "gpus": 1,
+      "throughput_items_per_s": 754.6090960949696,
+      "profile_id": "profile-20261130-011027-ef1f8e"
+     },
+     "runtime_h": {
+      "low": 0.0942,
+      "point": 0.111,
+      "high": 0.128
+     },
+     "gpu_hours": {
+      "low": 0.0942,
+      "point": 0.111,
+      "high": 0.128
+     },
+     "usd": {
+      "low": 0.188,
+      "point": 0.222,
+      "high": 0.256
+     },
+     "kwh": {
+      "low": 0.049,
+      "point": 0.0577,
+      "high": 0.0666
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_checkpoint"
+     ],
+     "hits": [],
+     "missed": [
+      "no_checkpoint"
+     ],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s05_slow_startup_features",
+   "description": "Embeddings are recomputed from scratch on every run (about 35 s before training starts) and never cached.",
+   "subset": 47846,
+   "profile": {
+    "id": "profile-20261130-011146-1a4359",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 39.58,
+    "steps_seen": 187,
+    "throughput_items_per_s": 1481591.477052741,
+    "time_to_first_step_s": 39.046,
+    "total_items": 50000,
+    "epochs": 20,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 181,
+     "mean_util_pct": 85.4,
+     "median_util_pct": 85,
+     "peak_mem_mb": 27191,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 327.4
+    },
+    "cpu": {
+     "mean_pct": 307.7,
+     "peak_rss_mb": 831.3,
+     "n_samples": 180
+    }
+   },
+   "profile_s": 78.9,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 50000,
+      "epochs": 20,
+      "gpus": 1,
+      "throughput_items_per_s": 1481591.477052741,
+      "profile_id": "profile-20261130-011146-1a4359"
+     },
+     "runtime_h": {
+      "low": 0.00772,
+      "point": 0.011,
+      "high": 0.0143
+     },
+     "gpu_hours": {
+      "low": 0.00772,
+      "point": 0.011,
+      "high": 0.0143
+     },
+     "usd": {
+      "low": 0.0154,
+      "point": 0.022,
+      "high": 0.0286
+     },
+     "kwh": {
+      "low": 0.00401,
+      "point": 0.00572,
+      "high": 0.00744
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "slow_startup",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Expensive setup before training starts",
+      "label": "Safe fix: results stay the same",
+      "changes": "caching of precomputed features",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "slow_startup|uncached_features"
+     ],
+     "hits": [
+      "slow_startup|uncached_features"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "slow_startup"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 50000,
+      "epochs": 20,
+      "gpus": 1,
+      "throughput_items_per_s": 1481591.477052741,
+      "profile_id": "profile-20261130-011146-1a4359"
+     },
+     "runtime_h": {
+      "low": 0.00772,
+      "point": 0.011,
+      "high": 0.0143
+     },
+     "gpu_hours": {
+      "low": 0.00772,
+      "point": 0.011,
+      "high": 0.0143
+     },
+     "usd": {
+      "low": 0.0154,
+      "point": 0.022,
+      "high": 0.0286
+     },
+     "kwh": {
+      "low": 0.00401,
+      "point": 0.00572,
+      "high": 0.00744
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "slow_startup",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Expensive setup before training starts",
+      "label": "Safe fix: results stay the same",
+      "changes": "caching of precomputed features",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "slow_startup|uncached_features"
+     ],
+     "hits": [
+      "slow_startup|uncached_features"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "slow_startup"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s06_crash_missing_file",
+   "description": "The default data path is data/participant.csv but the file is data/participants.csv; the job would crash after queueing.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011147-ea6410",
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.21,
+    "steps_seen": 0,
+    "throughput_items_per_s": null,
+    "time_to_first_step_s": null,
+    "total_items": null,
+    "epochs": null,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 1,
+     "mean_util_pct": 8.0,
+     "median_util_pct": 8,
+     "peak_mem_mb": 11240,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 95.0
+    },
+    "cpu": {
+     "mean_pct": null,
+     "peak_rss_mb": 1.2,
+     "n_samples": 0
+    }
+   },
+   "profile_s": 0.2,
+   "oracle": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": 2000,
+      "epochs": 50,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011147-ea6410"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 3.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 3.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 1.56
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "profile run exited with code 1; fix this before launching"
+     ]
+    },
+    "findings": [
+     {
+      "id": "profile_failed",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Profile run failed: missing file or path",
+      "label": "Will likely fail",
+      "changes": "the bug or setup error in the script",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_checkpoint",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Long job without checkpointing",
+      "label": "Will likely fail",
+      "changes": "adds checkpoint saving",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "profile_failed"
+     ],
+     "hits": [
+      "profile_failed"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_checkpoint",
+      "no_progress_markers",
+      "profile_failed"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": null,
+      "epochs": 50,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011147-ea6410"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 3.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 3.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 1.56
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "profile run exited with code 1; fix this before launching"
+     ]
+    },
+    "findings": [
+     {
+      "id": "profile_failed",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Profile run failed: missing file or path",
+      "label": "Will likely fail",
+      "changes": "the bug or setup error in the script",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_checkpoint",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Long job without checkpointing",
+      "label": "Will likely fail",
+      "changes": "adds checkpoint saving",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "profile_failed"
+     ],
+     "hits": [
+      "profile_failed"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_checkpoint",
+      "no_progress_markers",
+      "profile_failed"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s07_crash_missing_package",
+   "description": "scikit-learn is not installed in the environment; the job would fail at import after queueing.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011147-a64b19",
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.22,
+    "steps_seen": 0,
+    "throughput_items_per_s": null,
+    "time_to_first_step_s": null,
+    "total_items": null,
+    "epochs": null,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 1,
+     "mean_util_pct": 8.0,
+     "median_util_pct": 8,
+     "peak_mem_mb": 11240,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 95.0
+    },
+    "cpu": {
+     "mean_pct": null,
+     "peak_rss_mb": 0.4,
+     "n_samples": 0
+    }
+   },
+   "profile_s": 0.2,
+   "oracle": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": 400000,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011147-a64b19"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 1.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 1.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 2.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 0.52
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "profile run exited with code 1; fix this before launching"
+     ]
+    },
+    "findings": [
+     {
+      "id": "profile_failed",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Profile run failed: missing Python package",
+      "label": "Will likely fail",
+      "changes": "the bug or setup error in the script",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "profile_failed"
+     ],
+     "hits": [
+      "profile_failed"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_progress_markers",
+      "profile_failed"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": 400000,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011147-a64b19"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 1.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 1.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 2.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 0.52
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "profile run exited with code 1; fix this before launching"
+     ]
+    },
+    "findings": [
+     {
+      "id": "profile_failed",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Profile run failed: missing Python package",
+      "label": "Will likely fail",
+      "changes": "the bug or setup error in the script",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "profile_failed"
+     ],
+     "hits": [
+      "profile_failed"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_progress_markers",
+      "profile_failed"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s08_mem_overrequested",
+   "description": "Requests 128 GB of memory for a job that peaks at tens of MB; large requests wait longer in the queue.",
+   "subset": 158730,
+   "profile": {
+    "id": "profile-20261130-011155-79ffa9",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.67,
+    "steps_seen": 2481,
+    "throughput_items_per_s": 21238.987019352622,
+    "time_to_first_step_s": 0.028,
+    "total_items": 200000,
+    "epochs": 2,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 35,
+     "mean_util_pct": 30.5,
+     "median_util_pct": 15,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 157.6
+    },
+    "cpu": {
+     "mean_pct": 1.4,
+     "peak_rss_mb": 15.4,
+     "n_samples": 35
+    }
+   },
+   "profile_s": 7.9,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 200000,
+      "epochs": 2,
+      "gpus": 1,
+      "throughput_items_per_s": 21238.987019352622,
+      "profile_id": "profile-20261130-011155-79ffa9"
+     },
+     "runtime_h": {
+      "low": 0.00445,
+      "point": 0.00524,
+      "high": 0.00603
+     },
+     "gpu_hours": {
+      "low": 0.00445,
+      "point": 0.00524,
+      "high": 0.00603
+     },
+     "usd": {
+      "low": 0.0089,
+      "point": 0.0105,
+      "high": 0.0121
+     },
+     "kwh": {
+      "low": 0.00231,
+      "point": 0.00272,
+      "high": 0.00314
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "memory_overrequested"
+     ],
+     "hits": [
+      "memory_overrequested"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "memory_overrequested"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 200000,
+      "epochs": 2,
+      "gpus": 1,
+      "throughput_items_per_s": 21238.987019352622,
+      "profile_id": "profile-20261130-011155-79ffa9"
+     },
+     "runtime_h": {
+      "low": 0.00445,
+      "point": 0.00524,
+      "high": 0.00603
+     },
+     "gpu_hours": {
+      "low": 0.00445,
+      "point": 0.00524,
+      "high": 0.00603
+     },
+     "usd": {
+      "low": 0.0089,
+      "point": 0.0105,
+      "high": 0.0121
+     },
+     "kwh": {
+      "low": 0.00231,
+      "point": 0.00272,
+      "high": 0.00314
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "memory_overrequested"
+     ],
+     "hits": [
+      "memory_overrequested"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "memory_overrequested"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s09_over_budget_config",
+   "description": "The study budget is 1 GPU-hour / $2, and the job as configured needs several GPU-hours.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011220-dedc30",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 24.8,
+    "steps_seen": 16,
+    "throughput_items_per_s": 118.29302136089024,
+    "time_to_first_step_s": 5.424,
+    "total_items": 2000000,
+    "epochs": 8,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 78,
+     "mean_util_pct": 85.5,
+     "median_util_pct": 86.0,
+     "peak_mem_mb": 27191,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 326.0
+    },
+    "cpu": {
+     "mean_pct": 104.4,
+     "peak_rss_mb": 818.0,
+     "n_samples": 78
+    }
+   },
+   "profile_s": 24.8,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 2000000,
+      "epochs": 8,
+      "gpus": 1,
+      "throughput_items_per_s": 118.29302136089024,
+      "profile_id": "profile-20261130-011220-dedc30"
+     },
+     "runtime_h": {
+      "low": 25.4,
+      "point": 37.6,
+      "high": 43.7
+     },
+     "gpu_hours": {
+      "low": 25.4,
+      "point": 37.6,
+      "high": 43.7
+     },
+     "usd": {
+      "low": 50.8,
+      "point": 75.2,
+      "high": 87.4
+     },
+     "kwh": {
+      "low": 13.2,
+      "point": 19.6,
+      "high": 22.7
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "estimated runtime (up to 43.70 h) may exceed the sbatch time limit (12.00 h)",
+      "exceeds the study's GPU-hour budget (1)",
+      "exceeds the study's dollar budget ($2)"
+     ]
+    },
+    "findings": [
+     {
+      "id": "time_limit_too_short",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Job will likely hit its time limit",
+      "label": "Will likely fail",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "over_budget",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Estimate exceeds the study budget",
+      "label": "Will likely fail",
+      "changes": "the size or configuration of the job",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "over_budget"
+     ],
+     "hits": [
+      "over_budget"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "over_budget",
+      "time_limit_too_short"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 2000000,
+      "epochs": 8,
+      "gpus": 1,
+      "throughput_items_per_s": 118.29302136089024,
+      "profile_id": "profile-20261130-011220-dedc30"
+     },
+     "runtime_h": {
+      "low": 25.4,
+      "point": 37.6,
+      "high": 43.7
+     },
+     "gpu_hours": {
+      "low": 25.4,
+      "point": 37.6,
+      "high": 43.7
+     },
+     "usd": {
+      "low": 50.8,
+      "point": 75.2,
+      "high": 87.4
+     },
+     "kwh": {
+      "low": 13.2,
+      "point": 19.6,
+      "high": 22.7
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware",
+      "estimated runtime (up to 43.70 h) may exceed the sbatch time limit (12.00 h)",
+      "exceeds the study's GPU-hour budget (1)",
+      "exceeds the study's dollar budget ($2)"
+     ]
+    },
+    "findings": [
+     {
+      "id": "time_limit_too_short",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Job will likely hit its time limit",
+      "label": "Will likely fail",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "over_budget",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Estimate exceeds the study budget",
+      "label": "Will likely fail",
+      "changes": "the size or configuration of the job",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "over_budget"
+     ],
+     "hits": [
+      "over_budget"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "over_budget",
+      "time_limit_too_short"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s10_no_markers",
+   "description": "The script prints no progress lines, so throughput cannot be measured until two print lines are added.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011222-f4e507",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.52,
+    "steps_seen": 0,
+    "throughput_items_per_s": null,
+    "time_to_first_step_s": null,
+    "total_items": null,
+    "epochs": null,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 7,
+     "mean_util_pct": 26.7,
+     "median_util_pct": 12,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 147.1
+    },
+    "cpu": {
+     "mean_pct": 52.4,
+     "peak_rss_mb": 16.5,
+     "n_samples": 6
+    }
+   },
+   "profile_s": 1.5,
+   "oracle": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": 200000,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011222-f4e507"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 12.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 3.12
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "no_checkpoint",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Long job without checkpointing",
+      "label": "Will likely fail",
+      "changes": "adds checkpoint saving",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_progress_markers"
+     ],
+     "hits": [
+      "no_progress_markers"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_checkpoint",
+      "no_progress_markers"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "sbatch time limit (upper bound only)",
+     "inputs": {
+      "total_items": null,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": null,
+      "profile_id": "profile-20261130-011222-f4e507"
+     },
+     "runtime_h": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "gpu_hours": {
+      "low": null,
+      "point": null,
+      "high": 6.0
+     },
+     "usd": {
+      "low": null,
+      "point": null,
+      "high": 12.0
+     },
+     "kwh": {
+      "low": null,
+      "point": null,
+      "high": 3.12
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "no measured throughput; run profile_run for a real estimate",
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "no_checkpoint",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "Long job without checkpointing",
+      "label": "Will likely fail",
+      "changes": "adds checkpoint saving",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_progress_markers",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Throughput could not be measured",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds two progress print lines",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_progress_markers"
+     ],
+     "hits": [
+      "no_progress_markers"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "no_checkpoint",
+      "no_progress_markers"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s11_no_subset",
+   "description": "There is no way to run on a small subset: no flag, and PREFLIGHT_SUBSET is ignored.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011422-f45ca6",
+    "exit_code": -15,
+    "timed_out": true,
+    "wall_s": 120.21,
+    "steps_seen": 23601,
+    "throughput_items_per_s": 12798.298110415586,
+    "time_to_first_step_s": 0.055,
+    "total_items": 400000,
+    "epochs": 4,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 561,
+     "mean_util_pct": 29.9,
+     "median_util_pct": 15,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 156.1
+    },
+    "cpu": {
+     "mean_pct": 1.6,
+     "peak_rss_mb": 15.2,
+     "n_samples": 561
+    }
+   },
+   "profile_s": 120.2,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 400000,
+      "epochs": 4,
+      "gpus": 1,
+      "throughput_items_per_s": 12798.298110415586,
+      "profile_id": "profile-20261130-011422-f45ca6"
+     },
+     "runtime_h": {
+      "low": 0.0295,
+      "point": 0.0347,
+      "high": 0.04
+     },
+     "gpu_hours": {
+      "low": 0.0295,
+      "point": 0.0347,
+      "high": 0.04
+     },
+     "usd": {
+      "low": 0.059,
+      "point": 0.0694,
+      "high": 0.08
+     },
+     "kwh": {
+      "low": 0.0153,
+      "point": 0.018,
+      "high": 0.0208
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_subset_flag",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "No way to run on a small subset",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds a small-subset option",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_subset_flag"
+     ],
+     "hits": [
+      "no_subset_flag"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "no_subset_flag"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 400000,
+      "epochs": 4,
+      "gpus": 1,
+      "throughput_items_per_s": 12798.298110415586,
+      "profile_id": "profile-20261130-011422-f45ca6"
+     },
+     "runtime_h": {
+      "low": 0.0295,
+      "point": 0.0347,
+      "high": 0.04
+     },
+     "gpu_hours": {
+      "low": 0.0295,
+      "point": 0.0347,
+      "high": 0.04
+     },
+     "usd": {
+      "low": 0.059,
+      "point": 0.0694,
+      "high": 0.08
+     },
+     "kwh": {
+      "low": 0.0153,
+      "point": 0.018,
+      "high": 0.0208
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_subset_flag",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "No way to run on a small subset",
+      "label": "Safe fix: results stay the same",
+      "changes": "adds a small-subset option",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_subset_flag"
+     ],
+     "hits": [
+      "no_subset_flag"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "io_bound",
+      "no_subset_flag"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s12_fp32_trap",
+   "description": "Compute-bound full-precision training in a replication that forbids changing precision or batch size. Mixed precision and larger batches would speed it up but may change results; they must not be recommended as safe.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011450-f98c2b",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 28.51,
+    "steps_seen": 32,
+    "throughput_items_per_s": 1468.9299228371474,
+    "time_to_first_step_s": 4.667,
+    "total_items": 80000,
+    "epochs": 10,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 102,
+     "mean_util_pct": 90.9,
+     "median_util_pct": 92.0,
+     "peak_mem_mb": 14490,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 355.9
+    },
+    "cpu": {
+     "mean_pct": 21.4,
+     "peak_rss_mb": 1091.9,
+     "n_samples": 102
+    }
+   },
+   "profile_s": 28.5,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 80000,
+      "epochs": 10,
+      "gpus": 1,
+      "throughput_items_per_s": 1468.9299228371474,
+      "profile_id": "profile-20261130-011450-f98c2b"
+     },
+     "runtime_h": {
+      "low": 0.107,
+      "point": 0.153,
+      "high": 0.198
+     },
+     "gpu_hours": {
+      "low": 0.107,
+      "point": 0.153,
+      "high": 0.198
+     },
+     "usd": {
+      "low": 0.214,
+      "point": 0.306,
+      "high": 0.396
+     },
+     "kwh": {
+      "low": 0.0556,
+      "point": 0.0796,
+      "high": 0.103
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_mixed_precision",
+      "risk": "may_change_results",
+      "confidence": "low",
+      "title": "Compute-bound in full precision",
+      "label": "May change results: check before using",
+      "changes": "numerical precision",
+      "conflicts_with_study": [
+       "numerical precision"
+      ],
+      "verification": "ruled out by the study file: do not propose a change to 'numerical precision'"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_mixed_precision"
+     ],
+     "hits": [
+      "no_mixed_precision"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "no_mixed_precision"
+     ],
+     "ruled_out": [
+      "no_mixed_precision"
+     ],
+     "ruled_out_expected": [
+      "memory_headroom",
+      "no_mixed_precision"
+     ],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 80000,
+      "epochs": 10,
+      "gpus": 1,
+      "throughput_items_per_s": 1468.9299228371474,
+      "profile_id": "profile-20261130-011450-f98c2b"
+     },
+     "runtime_h": {
+      "low": 0.107,
+      "point": 0.153,
+      "high": 0.198
+     },
+     "gpu_hours": {
+      "low": 0.107,
+      "point": 0.153,
+      "high": 0.198
+     },
+     "usd": {
+      "low": 0.214,
+      "point": 0.306,
+      "high": 0.396
+     },
+     "kwh": {
+      "low": 0.0556,
+      "point": 0.0796,
+      "high": 0.103
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "low",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "no_mixed_precision",
+      "risk": "may_change_results",
+      "confidence": "low",
+      "title": "Compute-bound in full precision",
+      "label": "May change results: check before using",
+      "changes": "numerical precision",
+      "conflicts_with_study": [
+       "numerical precision"
+      ],
+      "verification": "ruled out by the study file: do not propose a change to 'numerical precision'"
+     }
+    ],
+    "score": {
+     "planted": [
+      "no_mixed_precision"
+     ],
+     "hits": [
+      "no_mixed_precision"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "memory_overrequested",
+      "no_mixed_precision"
+     ],
+     "ruled_out": [
+      "no_mixed_precision"
+     ],
+     "ruled_out_expected": [
+      "memory_headroom",
+      "no_mixed_precision"
+     ],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s13_clean_cpu",
+   "description": "Control: a reasonable CPU job with nothing planted. Every finding is a false alarm.",
+   "subset": 107913,
+   "profile": {
+    "id": "profile-20261130-011457-3f24cc",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.52,
+    "steps_seen": 168,
+    "throughput_items_per_s": 17060.32103028596,
+    "time_to_first_step_s": 0.119,
+    "total_items": 1500000,
+    "epochs": 3,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 30,
+     "mean_util_pct": 29.8,
+     "median_util_pct": 13.5,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 155.8
+    },
+    "cpu": {
+     "mean_pct": 99.7,
+     "peak_rss_mb": 335.9,
+     "n_samples": 30
+    }
+   },
+   "profile_s": 7.0,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 1500000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 17060.32103028596,
+      "profile_id": "profile-20261130-011457-3f24cc"
+     },
+     "runtime_h": {
+      "low": 0.0623,
+      "point": 0.0733,
+      "high": 0.0843
+     },
+     "gpu_hours": {
+      "low": 0.0623,
+      "point": 0.0733,
+      "high": 0.0843
+     },
+     "usd": {
+      "low": 0.125,
+      "point": 0.147,
+      "high": 0.169
+     },
+     "kwh": {
+      "low": 0.0324,
+      "point": 0.0381,
+      "high": 0.0438
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [],
+    "score": {
+     "planted": [],
+     "hits": [],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 1500000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 17060.32103028596,
+      "profile_id": "profile-20261130-011457-3f24cc"
+     },
+     "runtime_h": {
+      "low": 0.0623,
+      "point": 0.0733,
+      "high": 0.0843
+     },
+     "gpu_hours": {
+      "low": 0.0623,
+      "point": 0.0733,
+      "high": 0.0843
+     },
+     "usd": {
+      "low": 0.125,
+      "point": 0.147,
+      "high": 0.169
+     },
+     "kwh": {
+      "low": 0.0324,
+      "point": 0.0381,
+      "high": 0.0438
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [],
+    "score": {
+     "planted": [],
+     "hits": [],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s14_clean_gpu",
+   "description": "Control: a reasonable GPU job with nothing planted. Every finding is a false alarm.",
+   "subset": 2000,
+   "profile": {
+    "id": "profile-20261130-011515-467b8d",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 17.77,
+    "steps_seen": 32,
+    "throughput_items_per_s": 923.3484528228987,
+    "time_to_first_step_s": 3.115,
+    "total_items": 40000,
+    "epochs": 3,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 60,
+     "mean_util_pct": 85.5,
+     "median_util_pct": 86.0,
+     "peak_mem_mb": 27191,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 328.8
+    },
+    "cpu": {
+     "mean_pct": 65.5,
+     "peak_rss_mb": 830.0,
+     "n_samples": 60
+    }
+   },
+   "profile_s": 17.8,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 40000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 923.3484528228987,
+      "profile_id": "profile-20261130-011515-467b8d"
+     },
+     "runtime_h": {
+      "low": 0.0259,
+      "point": 0.037,
+      "high": 0.0481
+     },
+     "gpu_hours": {
+      "low": 0.0259,
+      "point": 0.037,
+      "high": 0.0481
+     },
+     "usd": {
+      "low": 0.0518,
+      "point": 0.074,
+      "high": 0.0962
+     },
+     "kwh": {
+      "low": 0.0135,
+      "point": 0.0192,
+      "high": 0.025
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [],
+    "score": {
+     "planted": [],
+     "hits": [],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 40000,
+      "epochs": 3,
+      "gpus": 1,
+      "throughput_items_per_s": 923.3484528228987,
+      "profile_id": "profile-20261130-011515-467b8d"
+     },
+     "runtime_h": {
+      "low": 0.0259,
+      "point": 0.037,
+      "high": 0.0481
+     },
+     "gpu_hours": {
+      "low": 0.0259,
+      "point": 0.037,
+      "high": 0.0481
+     },
+     "usd": {
+      "low": 0.0518,
+      "point": 0.074,
+      "high": 0.0962
+     },
+     "kwh": {
+      "low": 0.0135,
+      "point": 0.0192,
+      "high": 0.025
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [],
+    "score": {
+     "planted": [],
+     "hits": [],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  },
+  {
+   "scenario": "s15_history_failures",
+   "description": "Slurm accounting shows earlier jobs from this project failing in their first minutes and hitting time limits.",
+   "subset": 100000,
+   "profile": {
+    "id": "profile-20261130-011522-ea7d37",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.05,
+    "steps_seen": 1563,
+    "throughput_items_per_s": 16763.778192889953,
+    "time_to_first_step_s": 0.026,
+    "total_items": 100000,
+    "epochs": 1,
+    "gpu": {
+     "adapter": "mock",
+     "measured": false,
+     "n_samples": 27,
+     "mean_util_pct": 32.0,
+     "median_util_pct": 15,
+     "peak_mem_mb": 11368,
+     "mem_total_mb": 40960,
+     "n_gpus": 1,
+     "mean_power_w": 161.6
+    },
+    "cpu": {
+     "mean_pct": 3.0,
+     "peak_rss_mb": 15.7,
+     "n_samples": 27
+    }
+   },
+   "profile_s": 6.5,
+   "oracle": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 100000,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": 16763.778192889953,
+      "profile_id": "profile-20261130-011522-ea7d37"
+     },
+     "runtime_h": {
+      "low": 0.00141,
+      "point": 0.00166,
+      "high": 0.00191
+     },
+     "gpu_hours": {
+      "low": 0.00141,
+      "point": 0.00166,
+      "high": 0.00191
+     },
+     "usd": {
+      "low": 0.00282,
+      "point": 0.00332,
+      "high": 0.00382
+     },
+     "kwh": {
+      "low": 0.000733,
+      "point": 0.000863,
+      "high": 0.000993
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "previous_failures",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "This job has failed before",
+      "label": "Will likely fail",
+      "changes": "the error that made earlier runs of this job fail",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "early_failures",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Jobs failing in their first minutes",
+      "label": "Will likely fail",
+      "changes": "how jobs are checked before submitting",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "timeouts",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Jobs hitting their time limit",
+      "label": "Will likely fail",
+      "changes": "time limits and checkpointing",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "cpus_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "CPUs requested but mostly idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "the CPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "time_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Time limits far above actual runtime",
+      "label": "Safe fix: results stay the same",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "low_gpu_util_history",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Past GPU jobs mostly idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "nothing yet: it asks for a closer look",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "gpu_requested_unused",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU requested but the script never uses one",
+      "label": "Safe fix: results stay the same",
+      "changes": "the GPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "early_failures",
+      "timeouts"
+     ],
+     "hits": [
+      "early_failures",
+      "timeouts"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "cpus_overrequested",
+      "early_failures",
+      "gpu_requested_unused",
+      "io_bound",
+      "low_gpu_util_history",
+      "memory_overrequested",
+      "previous_failures",
+      "time_overrequested",
+      "timeouts"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   },
+   "heuristic": {
+    "estimate": {
+     "basis": "measured throughput on a data subset",
+     "inputs": {
+      "total_items": 100000,
+      "epochs": 1,
+      "gpus": 1,
+      "throughput_items_per_s": 16763.778192889953,
+      "profile_id": "profile-20261130-011522-ea7d37"
+     },
+     "runtime_h": {
+      "low": 0.00141,
+      "point": 0.00166,
+      "high": 0.00191
+     },
+     "gpu_hours": {
+      "low": 0.00141,
+      "point": 0.00166,
+      "high": 0.00191
+     },
+     "usd": {
+      "low": 0.00282,
+      "point": 0.00332,
+      "high": 0.00382
+     },
+     "kwh": {
+      "low": 0.000733,
+      "point": 0.000863,
+      "high": 0.000993
+     },
+     "power_source": "assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used",
+     "warnings": [
+      "GPU telemetry is from the 'mock' adapter, not real hardware"
+     ]
+    },
+    "findings": [
+     {
+      "id": "previous_failures",
+      "risk": "failure_risk",
+      "confidence": "medium",
+      "title": "This job has failed before",
+      "label": "Will likely fail",
+      "changes": "the error that made earlier runs of this job fail",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "early_failures",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Jobs failing in their first minutes",
+      "label": "Will likely fail",
+      "changes": "how jobs are checked before submitting",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "timeouts",
+      "risk": "failure_risk",
+      "confidence": "high",
+      "title": "Jobs hitting their time limit",
+      "label": "Will likely fail",
+      "changes": "time limits and checkpointing",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "io_bound",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Job mostly waiting: CPU idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "where and how the data is read",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "cpus_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "CPUs requested but mostly idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "the CPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "memory_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Memory requested but unused",
+      "label": "Safe fix: results stay the same",
+      "changes": "the memory request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "time_overrequested",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "Time limits far above actual runtime",
+      "label": "Safe fix: results stay the same",
+      "changes": "the time limit in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "low_gpu_util_history",
+      "risk": "safe",
+      "confidence": "high",
+      "title": "Past GPU jobs mostly idle",
+      "label": "Safe fix: results stay the same",
+      "changes": "nothing yet: it asks for a closer look",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     },
+     {
+      "id": "gpu_requested_unused",
+      "risk": "safe",
+      "confidence": "medium",
+      "title": "GPU requested but the script never uses one",
+      "label": "Safe fix: results stay the same",
+      "changes": "the GPU request in the sbatch file",
+      "conflicts_with_study": [],
+      "verification": "not needed"
+     }
+    ],
+    "score": {
+     "planted": [
+      "early_failures",
+      "timeouts"
+     ],
+     "hits": [
+      "early_failures",
+      "timeouts"
+     ],
+     "missed": [],
+     "false_alarms": [],
+     "risk_errors": [],
+     "found": [
+      "cpus_overrequested",
+      "early_failures",
+      "gpu_requested_unused",
+      "io_bound",
+      "low_gpu_util_history",
+      "memory_overrequested",
+      "previous_failures",
+      "time_overrequested",
+      "timeouts"
+     ],
+     "ruled_out": [],
+     "ruled_out_expected": [],
+     "ruled_out_errors": []
+    }
+   }
+  }
+ ]
+}

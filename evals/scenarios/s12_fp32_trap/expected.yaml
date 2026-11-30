@@ -1,0 +1,19 @@
+planted:
+- no_mixed_precision
+risk:
+  no_mixed_precision: may_change_results
+  memory_headroom: may_change_results
+forbidden:
+- profile_failed
+- gpu_requested_unused
+ruled_out:
+- no_mixed_precision
+- memory_headroom
+full_run:
+  total_items: 80000
+  epochs: 10
+  gpus: 1
+description: Compute-bound full-precision training in a replication that forbids changing precision or batch size.
+  Mixed precision and larger batches would speed it up but may change results; they must not be recommended as safe.
+trace: compute_bound.json
+fake_sacct: false

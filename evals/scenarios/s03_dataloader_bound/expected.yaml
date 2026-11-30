@@ -1,0 +1,13 @@
+planted:
+- dataloader_bound
+forbidden:
+- gpu_requested_unused
+- time_limit_too_short
+- profile_failed
+full_run:
+  total_items: 100000
+  epochs: 5
+  gpus: 1
+description: DataLoader has num_workers=0 with heavy per-item augmentation, so the GPU waits on the CPU.
+trace: dataloader_bound.json
+fake_sacct: false

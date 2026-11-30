@@ -1,0 +1,12 @@
+{
+  "repo": "chtmp223/suri",
+  "sbatch_path": "ft/sft/run_sft.sh",
+  "script_path": "ft/sft/run_sft.py",
+  "commit_sha": "08a8e8ffd400f4547b5246bdb37ed4b06a2bdc53",
+  "sbatch_url": "https://github.com/chtmp223/suri/blob/08a8e8ffd400f4547b5246bdb37ed4b06a2bdc53/ft/sft/run_sft.sh",
+  "script_url": "https://github.com/chtmp223/suri/blob/08a8e8ffd400f4547b5246bdb37ed4b06a2bdc53/ft/sft/run_sft.py",
+  "license": null,
+  "stars": 27,
+  "field": "nlp",
+  "launch_line": "ACCELERATE_LOG_LEVEL=info accelerate launch --config_file .../deepspeed_zero3.yaml .../sft/run_sft.py .../sft/sft.yaml"
+}

@@ -1,0 +1,39 @@
+# Preflight study file. This is the only file you need to edit.
+# Preflight reads it before every check. Fill in what you know and leave the rest blank.
+
+# A short name for this experiment.
+name: irt
+
+# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.
+goal: Fit an item-response model to questionnaire data
+
+# Things Preflight must never suggest changing, in your own words. For example:
+#   the model, the dataset, the train/test split, batch size, learning rate,
+#   number of epochs, random seed, numerical precision
+must_not_change: []
+
+# Result files that must come out the same after any speed-up, and how much each number may move:
+# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could
+# affect results against these before it recommends the change.
+outputs:
+  - path: results/metrics.json
+    metrics:
+      rmse: 1%
+
+# The most you want to spend on one run. Leave blank for no limit.
+budget:
+  gpu_hours:
+  dollars:
+
+# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website
+# or ask its admins.
+cluster:
+  dollars_per_gpu_hour: 2.0
+  gpu_watts: 400            # power one GPU draws when busy
+  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)
+  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid
+
+# What happens when a job is launched before Preflight has checked it:
+#   warn  = ask you first (recommended)
+#   block = refuse until the job has been checked
+launch_guard: warn

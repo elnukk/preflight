@@ -1,0 +1,12 @@
+{
+  "repo": "martinpacesa/BindCraft",
+  "sbatch_path": "bindcraft.slurm",
+  "script_path": "bindcraft.py",
+  "commit_sha": "7713aa0d0d351e4117a8befeb8541f3a8ebd3368",
+  "sbatch_url": "https://github.com/martinpacesa/BindCraft/blob/7713aa0d0d351e4117a8befeb8541f3a8ebd3368/bindcraft.slurm",
+  "script_url": "https://github.com/martinpacesa/BindCraft/blob/7713aa0d0d351e4117a8befeb8541f3a8ebd3368/bindcraft.py",
+  "license": "MIT",
+  "stars": 1277,
+  "field": "biology",
+  "launch_line": "python -u \"${SCRIPT_DIR}/bindcraft.py\" --settings \"${SETTINGS}\" --filters \"${FILTERS}\" --advanced \"${ADVANCED}\""
+}

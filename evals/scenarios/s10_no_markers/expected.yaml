@@ -1,0 +1,12 @@
+planted:
+- no_progress_markers
+forbidden:
+- profile_failed
+- gpu_requested_unused
+full_run:
+  total_items: 200000
+  epochs: 1
+  gpus: 1
+description: The script prints no progress lines, so throughput cannot be measured until two print lines are added.
+trace: null
+fake_sacct: false

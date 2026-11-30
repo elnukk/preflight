@@ -1,0 +1,22 @@
+toy_io25                 actual   135.2s  pred 146/146/148s  err +8.4%  in_range=False  naive +9.5%
+toy_io10_e3              actual    85.1s  pred 84/85/86s  err -0.2%  in_range=True  naive +1.5%
+toy_io5_b128             actual    73.4s  pred 72/72/73s  err -1.8%  in_range=False  naive -0.8%
+toy_io2_b32              actual    81.8s  pred 81/82/84s  err +0.8%  in_range=True  naive +2.8%
+cnn32                    ERROR profile failed ['\t43  dyld                                0x00000001885d7154 start + 2476', ')', 'libc++abi: terminating due to uncaught exception of type NSException']
+cnn64                    ERROR profile failed ['\t43  dyld                                0x00000001885d7154 start + 2476', ')', 'libc++abi: terminating due to uncaught exception of type NSException']
+cnn32_workers2           ERROR profile failed ['  File "/Users/spurtinimbali/preflight/evals/.venv/lib/python3.12/site-packages/torch/utils/data/dataloader.py", line 1306, in _try_get_data', '    raise RuntimeError(', 'RuntimeError: DataLoader worker (pid(s) 24388, 24389) exited unexpectedly']
+tiles_dataloader         actual    67.1s  pred 56/59/61s  err -12.1%  in_range=False  naive +1.0%
+embed_startup            actual    41.5s  pred 31/44/57s  err +5.8%  in_range=True  naive +20576.1%
+clean_gpu_cpu            actual   277.3s  pred 347/392/450s  err +41.5%  in_range=False  naive +133.3%
+clean_cpu                actual    93.8s  pred 92/103/115s  err +9.4%  in_range=True  naive +10.6%
+fp32_workers4            actual    75.2s  pred 84/91/105s  err +21.1%  in_range=False  naive +232.8%
+{
+ "tag": "laptop-cpu",
+ "jobs": 12,
+ "measured": 9,
+ "median_abs_error": 0.084,
+ "max_abs_error": 0.415,
+ "share_in_range": "4/9",
+ "naive_median_abs_error": 0.095,
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}

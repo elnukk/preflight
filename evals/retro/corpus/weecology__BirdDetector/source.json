@@ -1,0 +1,12 @@
+{
+  "repo": "weecology/BirdDetector",
+  "sbatch_path": "SLURM/neill.sbatch",
+  "script_path": "utils/neill_mini.py",
+  "commit_sha": "b2c50d0c840e4a589056d3cfdc923f02969a6672",
+  "sbatch_url": "https://github.com/weecology/BirdDetector/blob/b2c50d0c840e4a589056d3cfdc923f02969a6672/SLURM/neill.sbatch",
+  "script_url": "https://github.com/weecology/BirdDetector/blob/b2c50d0c840e4a589056d3cfdc923f02969a6672/utils/neill_mini.py",
+  "license": "GPL-3.0",
+  "stars": 12,
+  "field": "biology",
+  "launch_line": "python utils/neill_mini.py"
+}

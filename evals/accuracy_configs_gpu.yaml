@@ -1,0 +1,9 @@
+# Estimate-accuracy jobs for one real NVIDIA GPU (run last, via evals/modal_gpu.py). Sizes target 1-4 minutes on an L4.
+- {set: heldout, name: gpu_cnn64,          kind: compute,      dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 64 --num-samples 60000 --epochs 2", total_items: 60000, epochs: 2, subset: 6000}
+- {set: heldout, name: gpu_cnn64_workers4, kind: data-loading, dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 64 --num-workers 4 --num-samples 60000 --epochs 2", total_items: 60000, epochs: 2, subset: 8000}
+- {set: heldout, name: gpu_cnn32,          kind: data-loading, dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 32 --num-samples 100000 --epochs 2", total_items: 100000, epochs: 2, subset: 10000}
+- {set: heldout, name: gpu_tiles,          kind: data-loading, dir: evals/scenarios/s03_dataloader_bound/project, script: train.py, args: "--num-samples 40000 --epochs 2", total_items: 40000, epochs: 2, subset: 6000}
+- {set: heldout, name: gpu_fp32,           kind: compute,      dir: evals/scenarios/s12_fp32_trap/project, script: train.py, args: "--num-samples 200000 --epochs 2", total_items: 200000, epochs: 2, subset: 20000}
+- {set: heldout, name: gpu_clean,          kind: compute,      dir: evals/scenarios/s14_clean_gpu/project, script: train.py, args: "--num-samples 200000 --epochs 2", total_items: 200000, epochs: 2, subset: 20000}
+- {set: heldout, name: gpu_embed_startup,  kind: startup,      dir: evals/scenarios/s05_slow_startup_features/project, script: train.py, args: "--num-samples 200000 --epochs 30", total_items: 200000, epochs: 30, subset: 20000}
+- {set: heldout, name: gpu_heads,          kind: compute,      dir: evals/scenarios/s09_over_budget_config/project, script: train.py, args: "", total_items: 2000000, epochs: 8, subset: 40000}

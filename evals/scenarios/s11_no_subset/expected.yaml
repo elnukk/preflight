@@ -1,0 +1,13 @@
+planted:
+- no_subset_flag
+forbidden:
+- profile_failed
+- gpu_requested_unused
+- time_limit_too_short
+full_run:
+  total_items: 400000
+  epochs: 4
+  gpus: 1
+description: 'There is no way to run on a small subset: no flag, and PREFLIGHT_SUBSET is ignored.'
+trace: null
+fake_sacct: false

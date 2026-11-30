@@ -94,7 +94,7 @@ uv venv --python 3.12 evals/.venv && VIRTUAL_ENV=evals/.venv uv pip install torc
 | `evals/.venv/bin/python evals/hook_eval.py --baseline-ref main` | Launch-guard precision and recall on 86 labeled commands, old vs new hook | `evals/results/hook_eval.json` |
 | `evals/.venv/bin/python evals/run_pipeline.py` | Detection of planted problems in 15 scenarios by the tools alone (no LLM), with the true job size vs rules only | `evals/results/pipeline.json` |
 | `evals/.venv/bin/python evals/run_accuracy.py` | Estimate vs actual runtime on 12 jobs that are run in full, plus a naive baseline | `evals/results/accuracy_laptop-cpu.json` |
-| `evals/.venv/bin/python evals/run_agent.py` | Claude Code end to end on the 15 scenarios, with Preflight and without (baseline) | `evals/results/agent/` |
+| `evals/.venv/bin/python evals/run_agent.py` | Claude Code end to end on the 15 scenarios, with Preflight and without (baseline) | `evals/results/agent_runs/` |
 | `evals/.venv/bin/python evals/judge.py` | LLM judge scores for each agent run against the ground truth, and the summary table | `evals/results/agent_summary.json` |
 | `modal run evals/modal_gpu.py` | Tests, estimate accuracy and real telemetry traces on a real NVIDIA GPU | `evals/results/accuracy_gpu-*.json` |
 

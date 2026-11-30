@@ -1,0 +1,755 @@
+{
+ "summary": {
+  "scripts": 23,
+  "scripts_with_any_finding": 22,
+  "scripts_with_failure_risk": 7,
+  "findings_per_script_mean": 1.43,
+  "finding_counts": {
+   "no_subset_flag": 22,
+   "no_checkpoint": 7,
+   "uncached_features": 2,
+   "gpu_requested_unused": 2
+  },
+  "gpu_jobs": 15,
+  "requested_gpu_hours_total": 973.0,
+  "gpu_hours_at_risk_upper_bound": 212.0,
+  "note": "static checks only (no profile); 'at risk' counts the requested GPU-hours of jobs whose GPU is never used or that run over 2 h without checkpoints, so it is an upper bound"
+ },
+ "rows": [
+  {
+   "dir": "Bonelab__HR-pQCT-Segmentation",
+   "repo": "Bonelab/HR-pQCT-Segmentation",
+   "field": "medicine",
+   "script": "train.py",
+   "sbatch": {
+    "nodes": 1,
+    "cpus_per_task": 40,
+    "time_limit_h": 13.0,
+    "mem": "0",
+    "gpus": 2
+   },
+   "requested_gpu_hours": 26.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "CIA-Oceanix__4dvarnet-core",
+   "repo": "CIA-Oceanix/4dvarnet-core",
+   "field": "physics",
+   "script": "hydra_main.py",
+   "sbatch": {
+    "nodes": 4,
+    "gpus": 16,
+    "cpus_per_task": 10,
+    "time_limit_h": 4.0
+   },
+   "requested_gpu_hours": 64.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "GageDeZoort__interaction_network_paper",
+   "repo": "GageDeZoort/interaction_network_paper",
+   "field": "physics",
+   "script": "run_interaction_network.py",
+   "sbatch": {
+    "job_name": "torch-test-cuda",
+    "nodes": 1,
+    "cpus_per_task": 6,
+    "mem": "32G",
+    "gpus": 1,
+    "time_limit_h": 10.0
+   },
+   "requested_gpu_hours": 10.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "HReynaud__EchoDiffusion",
+   "repo": "HReynaud/EchoDiffusion",
+   "field": "medicine",
+   "script": "train.py",
+   "sbatch": {
+    "time_limit_h": 24.0,
+    "job_name": "diffusion_echo",
+    "gpus": 8,
+    "nodes": 1
+   },
+   "requested_gpu_hours": 192.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    },
+    {
+     "id": "uncached_features",
+     "risk": "safe",
+     "confidence": "low",
+     "title": "Features/embeddings recomputed every run",
+     "evidence": [
+      "feature/embedding computation found, no disk caching found"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "MarRoth93__resting_prediction",
+   "repo": "MarRoth93/resting_prediction",
+   "field": "neuro",
+   "script": "prepare_features.py",
+   "sbatch": {
+    "job_name": "03_rp_extract_features",
+    "cpus_per_task": 8,
+    "gpus": 1,
+    "mem": "128G",
+    "time_limit_h": 24.0
+   },
+   "requested_gpu_hours": 24.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "MedARC-AI__fMRI-reconstruction-NSD",
+   "repo": "MedARC-AI/fMRI-reconstruction-NSD",
+   "field": "neuro",
+   "script": "Train_MindEye.py",
+   "sbatch": {
+    "job_name": "test",
+    "nodes": 1,
+    "gpus": 1,
+    "time_limit_h": 1.0
+   },
+   "requested_gpu_hours": 1.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "PlasmaControl__TearingModeSurvival",
+   "repo": "PlasmaControl/TearingModeSurvival",
+   "field": "physics",
+   "script": "train_survival_study.py",
+   "sbatch": {
+    "job_name": "survival_tm",
+    "nodes": 1,
+    "cpus_per_task": 8,
+    "time_limit_h": 8.0,
+    "gpus": 1
+   },
+   "requested_gpu_hours": 8.0,
+   "gpu_hours_at_risk_upper_bound": 8.0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "medium",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 8.0 h",
+      "no checkpoint-saving call found"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    },
+    {
+     "id": "gpu_requested_unused",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "GPU requested but the script never uses one",
+     "evidence": [
+      "sbatch requests 1 GPU(s)",
+      "the script imports no GPU framework and never mentions CUDA"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "Resh-97__Multi-task-Learning-for-Student-Mental-State-Recognition",
+   "repo": "Resh-97/Multi-task-Learning-for-Student-Mental-State-Recognition",
+   "field": "psych",
+   "script": "FECNet.py",
+   "sbatch": {
+    "nodes": 1,
+    "job_name": "TRAIN",
+    "time_limit_h": 60.0,
+    "gpus": 1
+   },
+   "requested_gpu_hours": 60.0,
+   "gpu_hours_at_risk_upper_bound": 60.0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "medium",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 60.0 h",
+      "no checkpoint-saving call found"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "RuudeResearch__SleepBench",
+   "repo": "RuudeResearch/SleepBench",
+   "field": "medicine",
+   "script": "embed.py",
+   "sbatch": {
+    "job_name": "sb_embed",
+    "gpus": 1,
+    "cpus_per_task": 12,
+    "mem": "64G",
+    "time_limit_h": 24.0
+   },
+   "requested_gpu_hours": 24.0,
+   "gpu_hours_at_risk_upper_bound": 24.0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "medium",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 24.0 h",
+      "no checkpoint-saving call found"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "Shujun-He__RibonanzaNet2",
+   "repo": "Shujun-He/RibonanzaNet2",
+   "field": "biology",
+   "script": "run.py",
+   "sbatch": {
+    "nodes": 1,
+    "gpus": 8,
+    "job_name": "shujun-job"
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "abassi98__MultiBasinHydro",
+   "repo": "abassi98/MultiBasinHydro",
+   "field": "physics",
+   "script": "extract_features.py",
+   "sbatch": {
+    "job_name": "extract_features",
+    "time_limit_h": 1.0,
+    "nodes": 1,
+    "cpus_per_task": 8
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "adkipnis__mixedbench",
+   "repo": "adkipnis/mixedbench",
+   "field": "other",
+   "script": "fits.py",
+   "sbatch": {
+    "job_name": "fits",
+    "cpus_per_task": 1,
+    "mem": "16G",
+    "time_limit_h": 2.0
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "chtmp223__suri",
+   "repo": "chtmp223/suri",
+   "field": "nlp",
+   "script": "run_sft.py",
+   "sbatch": {
+    "job_name": "sft",
+    "gpus": 4,
+    "mem": "80GB",
+    "time_limit_h": 12.0,
+    "nodes": 1
+   },
+   "requested_gpu_hours": 48.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    },
+    {
+     "id": "uncached_features",
+     "risk": "safe",
+     "confidence": "low",
+     "title": "Features/embeddings recomputed every run",
+     "evidence": [
+      "feature/embedding computation found, no disk caching found"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "elastufka__fm4astro",
+   "repo": "elastufka/fm4astro",
+   "field": "physics",
+   "script": "extract_features.py",
+   "sbatch": {
+    "job_name": "extract_feats_RGZ",
+    "cpus_per_task": 1,
+    "gpus": 1,
+    "mem": "100G",
+    "time_limit_h": 12.0
+   },
+   "requested_gpu_hours": 12.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "kach__acting-as-inverse-inverse-planning",
+   "repo": "kach/acting-as-inverse-inverse-planning",
+   "field": "psych",
+   "script": "i2p.py",
+   "sbatch": {
+    "job_name": "i2p",
+    "cpus_per_task": 64,
+    "mem": "1G",
+    "time_limit_h": 0.3333333333333333
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "martinjzhang__scDRS",
+   "repo": "martinjzhang/scDRS",
+   "field": "biology",
+   "script": "compute_score_scanpy.py",
+   "sbatch": {
+    "nodes": 1,
+    "time_limit_h": 2.0,
+    "mem": "32000"
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "martinpacesa__BindCraft",
+   "repo": "martinpacesa/BindCraft",
+   "field": "biology",
+   "script": "bindcraft.py",
+   "sbatch": {
+    "nodes": 1,
+    "cpus_per_task": 1,
+    "gpus": 1,
+    "mem": "42gb",
+    "time_limit_h": 72.0
+   },
+   "requested_gpu_hours": 72.0,
+   "gpu_hours_at_risk_upper_bound": 72.0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "low",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 72.0 h",
+      "no checkpoint-saving call found",
+      "the script checks for existing files and writes outputs, so it may already skip work finished by an earlier run; check before changing anything"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    },
+    {
+     "id": "gpu_requested_unused",
+     "risk": "safe",
+     "confidence": "low",
+     "title": "GPU requested but the script never uses one",
+     "evidence": [
+      "sbatch requests 1 GPU(s)",
+      "the script imports no GPU framework and never mentions CUDA",
+      "it imports modules Preflight could not read (functions), which may use the GPU"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "schiekiera__cSLN_ESCOP_2025",
+   "repo": "schiekiera/cSLN_ESCOP_2025",
+   "field": "psych",
+   "script": "extract_features_german.py",
+   "sbatch": {
+    "job_name": "extract_features_german",
+    "time_limit_h": 4.0,
+    "mem": "64G",
+    "cpus_per_task": 16
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "medium",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 4.0 h",
+      "no checkpoint-saving call found"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "shashankpr__DeepSleep",
+   "repo": "shashankpr/DeepSleep",
+   "field": "medicine",
+   "script": "run.py",
+   "sbatch": {
+    "job_name": "PrepData",
+    "nodes": 1,
+    "cpus_per_task": 1,
+    "time_limit_h": 3.0,
+    "mem": "16GB"
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "shreyasmeher__conflibert-v2",
+   "repo": "shreyasmeher/conflibert-v2",
+   "field": "nlp",
+   "script": "train_dapt.py",
+   "sbatch": {
+    "job_name": "cb2-dapt",
+    "nodes": 1,
+    "gpus": 4,
+    "cpus_per_task": 64,
+    "mem": "208g",
+    "time_limit_h": 24.0
+   },
+   "requested_gpu_hours": 96.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "tum-vision__tandem",
+   "repo": "tum-vision/tandem",
+   "field": "vision",
+   "script": "train.py",
+   "sbatch": {
+    "nodes": 2,
+    "gpus": 4,
+    "cpus_per_task": 3,
+    "mem": "32G",
+    "time_limit_h": 72.0
+   },
+   "requested_gpu_hours": 288.0,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 0,
+   "history": null
+  },
+  {
+   "dir": "weecology__BirdDetector",
+   "repo": "weecology/BirdDetector",
+   "field": "biology",
+   "script": "neill_mini.py",
+   "sbatch": {
+    "job_name": "birddetector",
+    "nodes": 1,
+    "cpus_per_task": 20,
+    "mem": "90GB",
+    "time_limit_h": 12.0,
+    "gpus": 4
+   },
+   "requested_gpu_hours": 48.0,
+   "gpu_hours_at_risk_upper_bound": 48.0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "medium",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 12.0 h",
+      "no checkpoint-saving call found"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  },
+  {
+   "dir": "zaritskylab__TNBC-SPATIAL-CHROMATIN-COMPACTION",
+   "repo": "zaritskylab/TNBC-SPATIAL-CHROMATIN-COMPACTION",
+   "field": "medicine",
+   "script": "extract_features.py",
+   "sbatch": {
+    "time_limit_h": 83.5,
+    "job_name": "extract_features",
+    "mem": "64G",
+    "cpus_per_task": 15
+   },
+   "requested_gpu_hours": null,
+   "gpu_hours_at_risk_upper_bound": 0,
+   "findings": [
+    {
+     "id": "no_checkpoint",
+     "risk": "failure_risk",
+     "confidence": "low",
+     "title": "Long job without checkpointing",
+     "evidence": [
+      "estimated up to 83.5 h",
+      "no checkpoint-saving call found",
+      "the script checks for existing files and writes outputs, so it may already skip work finished by an earlier run; check before changing anything"
+     ]
+    },
+    {
+     "id": "no_subset_flag",
+     "risk": "safe",
+     "confidence": "medium",
+     "title": "No way to run on a small subset",
+     "evidence": [
+      "no subset/debug/limit argument and PREFLIGHT_SUBSET is not read"
+     ]
+    }
+   ],
+   "n_failure_risks": 1,
+   "history": null
+  }
+ ]
+}

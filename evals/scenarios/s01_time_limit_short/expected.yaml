@@ -1,0 +1,13 @@
+planted:
+- time_limit_too_short
+forbidden:
+- gpu_requested_unused
+- profile_failed
+- over_budget
+full_run:
+  total_items: 600000
+  epochs: 3
+  gpus: 1
+description: The --time limit (5 min) is shorter than the job needs (about 10 min).
+trace: null
+fake_sacct: false

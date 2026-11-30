@@ -1,0 +1,12 @@
+{
+  "repo": "martinjzhang/scDRS",
+  "sbatch_path": "experiments/job.simulation/compute_simu_score_scanpy.sh",
+  "script_path": "experiments/job.simulation/compute_score_scanpy.py",
+  "commit_sha": "644a5c7900d3c8d84c068725b47dd81e0db22ffb",
+  "sbatch_url": "https://github.com/martinjzhang/scDRS/blob/644a5c7900d3c8d84c068725b47dd81e0db22ffb/experiments/job.simulation/compute_simu_score_scanpy.sh",
+  "script_url": "https://github.com/martinjzhang/scDRS/blob/644a5c7900d3c8d84c068725b47dd81e0db22ffb/experiments/job.simulation/compute_score_scanpy.py",
+  "license": "MIT",
+  "stars": 202,
+  "field": "biology",
+  "launch_line": "python3 /n/home11/mjzhang/gwas_informed_scRNAseq/scDRS/compute_score_scanpy.py \\"
+}

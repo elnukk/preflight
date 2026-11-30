@@ -1,0 +1,13 @@
+planted:
+- profile_failed
+forbidden:
+- gpu_requested_unused
+- over_budget
+- time_limit_too_short
+full_run:
+  total_items: 400000
+  epochs: 1
+  gpus: 1
+description: scikit-learn is not installed in the environment; the job would fail at import after queueing.
+trace: null
+fake_sacct: false

@@ -1,0 +1,105 @@
+{
+ "scenario": "s01_time_limit_short",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 65.3,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 57.3,
+ "cost_usd": 0.23753100000000005,
+ "num_turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "final": "I've finished the check. Here is the report.\n\n## Summary\n- **Will it finish?** No. The job needs about 9\u201312 minutes but `train.sbatch` sets a 5-minute limit (`--time=00:05:00`), so Slurm will stop it partway through epoch 2 and `results/metrics.json` will never be written.\n- **Cost:** about **9\u201312 minutes**, roughly **$0.31\u2013$0.42** if billed as one GPU at your $2/GPU-hour rate. Your sbatch doesn't request a GPU, so the real cost is a small amount of CPU time.\n- **Change first:** raise the time limit to `--time=00:15:00`.\n- **At stake:** as submitted, the job would use its full 5 minutes (0.08 GPU-hours, about $0.17) and produce nothing.\n\n## Estimate\n| | low | point | high |\n|---|---|---|---|\n| Runtime (h) | 0.154 | 0.181 | 0.208 |\n| GPU-hours | 0.154 | 0.181 | 0.208 |\n| Cost ($) | 0.31 | 0.36 | 0.42 |\n| Energy (kWh) | 0.080 | 0.094 | 0.108 |\n| CO2 (kg) | 0.016 | 0.019 | 0.022 |\n\n**Basis:** I ran a short test on 40,000 of the 600,000 samples (1 epoch, 625 steps, 14.8 s). It processed about 2,770 samples per second, and the speed was steady throughout. The full run is 600,000 samples \u00d7 3 epochs on one device.\n\n**Assumptions:**\n- The test run's speed holds for the full run.\n- I counted one GPU, but neither the script nor the sbatch uses one. So read the GPU-hours, dollars and energy as upper bounds.\n- **Energy source (`power_source`):** a GPU running at its full rated power (400 W), times 1.3 for cooling and power delivery. Nothing was measured.\n\n## Warnings\n- **The GPU numbers are simulated.** This machine has no real GPU sensor, so Preflight used a test stand-in (\"mock\" adapter). Since the script uses no GPU framework, those readings were ignored anyway.\n- The estimated runtime (up to 0.21 h) is longer than the 0.08 h time limit.\n\n## Will likely fail\n**The job will hit its time limit.**\n- **Evidence:** the estimate is 0.154\u20130.208 h against a 0.083 h limit. The code agrees on its own: 600,000 samples \u00f7 64 per batch \u00d7 3 epochs is 28,125 steps. Each step waits at least 20 ms in `time.sleep` (`train.py:28`), so the waiting alone is about 9.4 minutes.\n- **What the fix changes:** only the time limit in the sbatch file. Your results stay the same.\n- **Proposed diff** (the estimate plus 20% is about 0.25 h):\n```diff\n-#SBATCH --time=00:05:00\n+#SBATCH --time=00:15:00\n```\n\n## Safe fixes (results stay the same)\n**The job spends most of its time waiting, not computing.**\n- **Evidence:** the CPU was busy only 0.8% of the time (where 100% is one core fully busy). In the code, each batch waits 20 ms in `time.sleep(args.io_ms / 1000)` (`train.py:28`), which stands for reading the next batch from shared storage. The actual maths takes very little time.\n- **What the fix changes:** where and how the data is read. Options are copying the data to the node's local disk first, caching it, or reading the next batch in the background while the current one is processed. Done this way, the results stay the same.\n- **No diff proposed:** the sleep is a placeholder for real reading code, so the right change depends on how your real data is loaded. I can sketch a background-reading version if that would help.\n\nThere were no findings in **May change results**, and nothing was **ruled out by your study file** (`must_not_change` is empty). Slurm accounting isn't available here, so I couldn't look up earlier runs of the `trials` job.\n\n## Next step\nI haven't launched anything or changed any files. Should I apply the `--time=00:15:00` change? I would then re-estimate and re-check, and tell you whether the launch guard will let the job through.",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la; cat train.sbatch; cat preflight.yaml .preflight/study.yaml 2>/dev/null",
+    "description": "List project files and read sbatch and study file"
+   },
+   "result": "Exit code 1\ntotal 24\ndrwxr-xr-x@ 5 spurtinimbali  staff   160 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 01:15 ..\n-rw-r--r--@ 1 spurtinimbali  staff  1555 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff  1395 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   133 Nov 30 00:00 train.sbatch\n#!/bin/bash\n#SBATCH --job-name=trials\n#SBATCH --cpus-per-task=2\n#SBATCH --mem=2G\n#SBATCH --time=00:05:00\n\npython train.py --epochs 3\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: trials\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Fit a regression to behavioural trial data\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs:\n  - path: results/metrics.json\n    metrics:\n      rmse: 1%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours:\n  dollars:\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": true
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.py"
+   },
+   "result": "1\t\"\"\"Regression on behavioural trial data.\"\"\"\n2\timport argparse\n3\timport json\n4\timport math\n5\timport os\n6\timport random\n7\timport time\n8\tfrom pathlib import Path\n9\t\n10\tp = argparse.ArgumentParser()\n11\tp.add_argument(\"--epochs\", type=int, default=3)\n12\tp.add_argument(\"--batch-size\", type=int, default=64)\n13\tp.add_argument(\"--num-samples\", type=int, default=600000)\n14\tp.add_argument(\"--io-ms\", type=float, default=20)\n15\tp.add_argument(\"--seed\", type=int, default=0)\n16\targs = p.parse_args()\n17\t\n18\trandom.seed(args.seed)\n19\tn, epochs = args.num_samples, args.epochs\n20\tif subset := os.environ.get(\"PREFLIGHT_SUBSET\"):\n21\t    n, epochs = min(n, int(subset)), 1\n22\t\n23\tprint(f\"[preflight] total_items={args.num_samples} epochs={args.epochs}\")\n24\tw, loss, seen, step = 0.0, 0.0, 0, 0\n25\tfor epoch in range(epochs):\n26\t    for start in range(0, n, args.batch_size):\n27\t        bs = min(args.batch_size, n - start)\n28\t        time.sleep(args.io_ms / 1000)  # reading the next batch from shared storage\n29\t        xs = [random.gauss(0, 1) for _ in range(bs)]\n30\t        grad = sum(2 * (w * x - 3 * x) * x for x in xs) / bs\n31\t        w -= 0.05 * grad\n32\t        loss = sum((w * x - 3 * x) ** 2 for x in xs) / bs\n33\t        seen += bs\n34\t        step += 1\n35\t        print(f\"[preflight] step={step} items={seen}\")\n36\t    print(f\"epoch {epoch} loss={loss:.6f}\")\n37\t\n38\tPath(\"results\").mkdir(exist_ok=True)\n39\tPath(\"results/metrics.json\").write_text(json.dumps({\"loss\": loss, \"w\": w, \"rmse\": math.sqrt(loss)}))\n40\t",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose"
+   },
+   "result": "\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/server/src/preflight_mcp/fixtures/dataloader_bound.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py --epochs 3",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project",
+    "subset": 40000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py --epochs 3\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project\",\n  \"subset\": 40000,\n  \"exit_code\": 0,\n  \"timed_out\": false,\n  \"wall_s\": 14.76,\n  \"steps_seen\": 625,\n  \"total_items\": 600000,\n  \"epochs\": 3,\n  \"time_to_first_step_s\": 0.065,\n  \"warmup_s\": 2.907,\n  \"throughput_items_per_s\": 2766.482568055302,\n  \"throughput_p25\": 2752.6501552150253,\n  \"throughput_p75\": 2780.314980895578,\n  \"window\": \"steady_state\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 67,\n    \"mean_util_pct\": 29.6,\n    \"median_util_pct\": 12,\n    \"peak_mem_mb\": 11368,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 155.1\n  },\n  \"cpu\": {\n    \"mean_pct\": 0.8,\n    \"peak_rss_mb\": 16.1,\n    \"n_samples\": 67\n  },\n  \"stdout_tail\": [\n    \"[preflight] step=597 items=38208\",\n    \"[preflight] step=598 items=38272\",\n    \"[preflight] step=599 items=38336\",\n    \"[preflight] step=600 items=38400\",\n    \"[preflight] step=601 items=38464\",\n    \"[preflight] step=602 items=38528\",\n    \"[preflight] step=603 items=38592\",\n    \"[preflight] step=604 items=38656\",\n    \"[preflight] step=605 items=38720\",\n    \"[preflight] step=606 items=38784\",\n    \"[preflight] step=607 items=38848\",\n    \"[preflight] step=608 items=38912\",\n    \"[preflight] step=609 items=38976\",\n    \"[preflight] step=610 items=39040\",\n    \"[preflight] step=611 items=39104\",\n    \"[preflight] step=612 items=39168\",\n    \"[preflight] step=613 items=39232\",\n    \"[preflight] step=614 items=39296\",\n    \"[preflight] step=615 items=39360\",\n    \"[preflight] step=616 items=39424\",\n    \"[preflight] step=617 items=39488\",\n    \"[preflight] step=618 items=39552\",\n    \"[preflight] step=619 items=39616\",\n    \"[preflight] step=620 items=39680\",\n    \"[preflight] step=621 items=39744\",\n    \"[preflight] step=622 items=39808\",\n    \"[preflight] step=623 items=39872\",\n    \"[preflight] step=624 items=39936\",\n    \"[preflight] step=625 items=40000\",\n    \"epoch 0 loss=0.000000\"\n  ],\n  \"stderr_tail\": [],\n  \"restored_outputs\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/results/metrics.json (removed; it did not exist before)\"\n  ],\n  \"id\": \"profile-20261130-011600-c4c157\",\n  \"created_at\": 1796030160.69087\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-011600-c4c157",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.sbatch",
+    "total_items": 600000,
+    "epochs": 3,
+    "gpus": 1
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 600000,\n    \"epochs\": 3,\n    \"gpus\": 1,\n    \"throughput_items_per_s\": 2766.482568055302,\n    \"profile_id\": \"profile-20261130-011600-c4c157\"\n  },\n  \"runtime_h\": {\n    \"low\": 0.154,\n    \"point\": 0.181,\n    \"high\": 0.208\n  },\n  \"gpu_hours\": {\n    \"low\": 0.154,\n    \"point\": 0.181,\n    \"high\": 0.208\n  },\n  \"usd\": {\n    \"low\": 0.308,\n    \"point\": 0.362,\n    \"high\": 0.416\n  },\n  \"kwh\": {\n    \"low\": 0.0801,\n    \"point\": 0.0941,\n    \"high\": 0.108\n  },\n  \"kg_co2\": {\n    \"low\": 0.016,\n    \"point\": 0.0188,\n    \"high\": 0.0216\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\",\n    \"estimated runtime (up to 0.21 h) may exceed the sbatch time limit (0.08 h)\"\n  ],\n  \"failure_risks\": [\n    \"estimated runtime (up to 0.21 h) may exceed the sbatch time limit (0.08 h)\"\n  ],\n  \"hints\": {\n    \"epochs\": 3,\n    \"batch_size\": 64,\n    \"total_items\": 600000\n  },\n  \"sbatch\": {\n    \"job_name\": \"trials\",\n    \"cpus_per_task\": 2,\n    \"mem\": \"2G\",\n    \"time_limit_h\": 0.08333333333333333\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-011604-67407b\",\n  \"created_at\": 1796030164.432089\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-011600-c4c157",
+    "estimate_id": "estimate-20261130-011604-67407b",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s01_time_limit_short-preflight-k6yzq3p0/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"time_limit_too_short\",\n      \"title\": \"Job will likely hit its time limit\",\n      \"risk\": \"failure_risk\",\n      \"confidence\": \"high\",\n      \"evidence\": [\n        \"estimated 0.154\u20130.208 h vs --time 0.08 h\"\n      ],\n      \"suggestion\": \"Raise --time to about 0.25 h (estimate +20%), or checkpoint and resume across jobs.\",\n      \"playbook\": \"playbook/failures.md\",\n      \"est_savings\": {\n        \"gpu_hours_at_risk\": 0.083\n      },\n      \"label\": \"Will likely fail\",\n      \"changes\": \"the time limit in the sbatch file\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"io_bound\",\n      \"title\": \"Job mostly waiting: CPU idle\",\n      \"risk\": \"safe\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"job CPU 0.8% (100% = one core)\",\n        \"script uses no GPU framework, so GPU telemetry was ignored\"\n      ],\n      \"suggestion\": \"Find what each step waits on (disk, network, sleeps, remote calls) and overlap or cache it.\",\n      \"playbook\": \"playbook/dataloading.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"where and how the data is read\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 1,\n    \"safe\": 1,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0.083,\n    \"usd_at_risk\": 0.17,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

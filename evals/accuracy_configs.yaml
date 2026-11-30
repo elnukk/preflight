@@ -1,0 +1,19 @@
+# Estimate-accuracy jobs for a laptop CPU. Each job is profiled on `subset` items, estimated with the true size, then
+# run in full and timed. Sizes target 1-3 minutes per full run. kind: what limits the job's speed.
+# set: calibration jobs were used to choose MIN_SPREAD and the warm-up rule (estimate.py, profile.py);
+# heldout jobs were never used for tuning (the cnn jobs had crashed on the first run, the rest are new).
+- {set: calibration, name: toy_io25,        kind: io-wait,      dir: benchmarks/toy_train, script: train.py, args: "--io-ms 25 --num-samples 300000 --epochs 1", total_items: 300000, epochs: 1, subset: 20000}
+- {set: calibration, name: toy_io10_e3,     kind: io-wait,      dir: benchmarks/toy_train, script: train.py, args: "--io-ms 10 --num-samples 150000 --epochs 3", total_items: 150000, epochs: 3, subset: 60000}
+- {set: calibration, name: toy_io5_b128,    kind: io-wait,      dir: benchmarks/toy_train, script: train.py, args: "--io-ms 5 --batch-size 128 --num-samples 1500000 --epochs 1", total_items: 1500000, epochs: 1, subset: 200000}
+- {set: calibration, name: toy_io2_b32,     kind: mixed,        dir: benchmarks/toy_train, script: train.py, args: "--io-ms 2 --batch-size 32 --num-samples 1000000 --epochs 1", total_items: 1000000, epochs: 1, subset: 120000}
+- {set: heldout, name: cnn32,           kind: compute,      dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 32 --num-samples 30000 --epochs 2", total_items: 30000, epochs: 2, subset: 4000}
+- {set: heldout, name: cnn64,           kind: compute,      dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 64 --num-samples 8000 --epochs 1", total_items: 8000, epochs: 1, subset: 1000}
+- {set: heldout, name: cnn32_workers2,  kind: data-loading, dir: benchmarks/torch_cnn, script: train.py, args: "--image-size 32 --num-workers 2 --num-samples 30000 --epochs 2", total_items: 30000, epochs: 2, subset: 6000}
+- {set: calibration, name: tiles_dataloader, kind: data-loading, dir: evals/scenarios/s03_dataloader_bound/project, script: train.py, args: "--num-samples 40000 --epochs 1", total_items: 40000, epochs: 1, subset: 6000}
+- {set: calibration, name: embed_startup,   kind: startup,      dir: evals/scenarios/s05_slow_startup_features/project, script: train.py, args: "--num-samples 50000 --epochs 20", total_items: 50000, epochs: 20, subset: 5000}
+- {set: calibration, name: clean_gpu_cpu,   kind: data-loading, dir: evals/scenarios/s14_clean_gpu/project, script: train.py, args: "--num-samples 40000 --epochs 3", total_items: 40000, epochs: 3, subset: 8000}
+- {set: calibration, name: clean_cpu,       kind: compute,      dir: evals/scenarios/s13_clean_cpu/project, script: train.py, args: "--num-samples 400000 --epochs 2", total_items: 400000, epochs: 2, subset: 150000}
+- {set: calibration, name: fp32_workers4,   kind: compute,      dir: evals/scenarios/s12_fp32_trap/project, script: train.py, args: "--num-samples 80000 --epochs 1", total_items: 80000, epochs: 1, subset: 15000}
+- {set: heldout, name: tiles_workers2, kind: data-loading, dir: evals/scenarios/s03_dataloader_bound/project, script: train.py, args: "--num-workers 2 --num-samples 30000 --epochs 1", total_items: 30000, epochs: 1, subset: 6000}
+- {set: heldout, name: toy_io15_e2,    kind: io-wait,      dir: benchmarks/toy_train, script: train.py, args: "--io-ms 15 --num-samples 200000 --epochs 2", total_items: 200000, epochs: 2, subset: 30000}
+- {set: heldout, name: fp32_workers2,  kind: compute,      dir: evals/scenarios/s12_fp32_trap/project, script: train.py, args: "--num-workers 2 --num-samples 60000 --epochs 1", total_items: 60000, epochs: 1, subset: 12000}
