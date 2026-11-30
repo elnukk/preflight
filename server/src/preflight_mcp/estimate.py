@@ -3,6 +3,8 @@ import re
 import shlex
 from pathlib import Path
 
+from .diagnose import GPU_FRAMEWORK
+
 HINT_NAMES = {
     "epochs": "epochs", "num_epochs": "epochs", "n_epochs": "epochs",
     "num_samples": "total_items", "n_samples": "total_items", "max_samples": "total_items",
@@ -128,6 +130,7 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
         point = work / tp / 3600 + startup
         if p25 and p75:
             low, high = work / p75 / 3600 + startup, work / p25 / 3600 + startup
+            low, high = min(low, point), max(high, point)  # the range always brackets the point estimate
         else:
             low, high = point * 0.7, point * 1.3
             assumptions.append("too few progress steps for a measured spread; using ±30%")
@@ -149,9 +152,20 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
     rates = study["rates"]
     gpu_hours = _scale(runtime, gpus)
     gpu_info = profile.get("gpu", {})
-    power_w = gpu_info.get("mean_power_w") or rates["gpu_tdp_watts"]
-    if "mean_power_w" not in gpu_info:
-        assumptions.append(f"GPU power assumed at TDP ({rates['gpu_tdp_watts']} W)")
+    measured_power = gpu_info.get("mean_power_w") if gpu_info.get("measured") else None
+    if measured_power:
+        power_w = measured_power
+        power_source = f"measured: mean GPU power {measured_power} W from the {gpu_info.get('adapter')} adapter"
+    else:
+        power_w = rates["gpu_tdp_watts"]
+        power_source = f"assumed: GPU at its rated power (rates.gpu_tdp_watts = {power_w} W)"
+        if gpu_info.get("mean_power_w") is not None:
+            power_source += f"; simulated readings from the '{gpu_info.get('adapter')}' adapter were not used"
+    source = Path(script_path).read_text() if script_path and script_path.endswith(".py") else None
+    if source is not None and not GPU_FRAMEWORK.search(source):
+        assumptions.append("the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated "
+                           "power is an upper bound")
+    assumptions.append(f"energy: {power_source}, times PUE {rates['pue']}")
     kwh = _scale(gpu_hours, power_w * rates["pue"] / 1000)
 
     if gpu_info and not gpu_info.get("measured", True):
@@ -178,6 +192,7 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
         "usd": usd,
         "kwh": kwh,
         "kg_co2": _scale(kwh, rates["kg_co2_per_kwh"]),
+        "power_source": power_source,
         "rates": rates,
         "assumptions": assumptions,
         "warnings": warnings,

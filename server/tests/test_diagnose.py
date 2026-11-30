@@ -125,3 +125,52 @@ def test_memory_overrequested_single_run():
     assert f["confidence"] == "low" and "16384 MB" in f["evidence"][0]
     p["cpu"]["peak_rss_mb"] = 9000
     assert "memory_overrequested" not in ids(diagnose(p, source=CPU_SRC, sbatch={"mem": "16G"}))
+
+
+def test_short_profile_does_not_claim_io_bound():
+    from preflight_mcp.diagnose import diagnose
+    prof = {"exit_code": 0, "steps_seen": 11, "time_to_first_step_s": 0.9, "wall_s": 0.97,
+            "gpu": {}, "cpu": {"mean_pct": 13.4, "peak_rss_mb": 45, "n_samples": 1}}
+    ids = {f["id"] for f in diagnose(prof, source="import json\n")["findings"]}
+    assert "io_bound" not in ids
+
+
+def test_startup_judged_against_full_run():
+    from preflight_mcp.diagnose import diagnose
+    prof = {"exit_code": 0, "steps_seen": 30, "time_to_first_step_s": 55, "wall_s": 80, "gpu": {}, "cpu": {}}
+    long_job = {"runtime_h": {"low": 0.2, "point": 0.23, "high": 0.34}, "sbatch": {}, "inputs": {"gpus": 1}}
+    short_job = {"runtime_h": {"low": 0.03, "point": 0.04, "high": 0.05}, "sbatch": {}, "inputs": {"gpus": 1}}
+    ids = lambda est: {f["id"] for f in diagnose(prof, est, source="x = 1\n")["findings"]}
+    assert "slow_startup" not in ids(long_job)   # 55 s of a ~14 min job
+    assert "slow_startup" in ids(short_job)      # 55 s of a ~2.4 min job
+    assert "slow_startup" in ids(None)           # no estimate: judge against the profile, as before
+
+
+def test_tags_link_findings_to_study_file():
+    from preflight_mcp.diagnose import diagnose
+    prof = {"exit_code": 0, "steps_seen": 30, "time_to_first_step_s": 1, "wall_s": 30,
+            "gpu": {"adapter": "nvml", "measured": True, "mean_util_pct": 85, "median_util_pct": 85,
+                    "peak_mem_mb": 12000, "mem_total_mb": 40000, "n_gpus": 1},
+            "cpu": {"mean_pct": 100, "peak_rss_mb": 900, "n_samples": 100}}
+    src = "import torch\nx = x.to(device)\n"
+    study = {"must_not_change": ["Numerical precision", "the dataset"]}
+    found = {f["id"]: f for f in diagnose(prof, source=src, study=study)["findings"]}
+    mp = found["no_mixed_precision"]
+    assert mp["label"].startswith("May change results")
+    assert mp["changes"] == "numerical precision"
+    assert mp["conflicts_with_study"] == ["Numerical precision"]
+    assert mp["verification"].startswith("ruled out")
+    hr = found["memory_headroom"]
+    assert hr["conflicts_with_study"] == [] and hr["verification"].startswith("required")
+    out = diagnose(prof, source=src, study=study)
+    assert out["counts"]["ruled_out_by_study"] == 1
+    safe = diagnose({**prof, "gpu": {**prof["gpu"], "mean_util_pct": 20}}, source=src)["findings"]
+    assert all(f["verification"] == "not needed" for f in safe if f["risk"] == "safe")
+
+
+def test_small_memory_overrequest_is_not_flagged():
+    from preflight_mcp.diagnose import from_requests
+    prof = {"cpu": {"peak_rss_mb": 15}}
+    assert not from_requests({"mem": "2G"}, prof, "x=1\n", None)          # 2 GB for a 15 MB job: not worth a finding
+    ids = [f.id for f in from_requests({"mem": "64G"}, prof, "x=1\n", None)]
+    assert ids == ["memory_overrequested"]

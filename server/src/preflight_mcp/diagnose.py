@@ -7,6 +7,58 @@ from .slurm import parse_mem_mb
 
 FAILURE_RISK, SAFE, MAY_CHANGE = "failure_risk", "safe", "may_change_results"
 RISK_ORDER = {FAILURE_RISK: 0, SAFE: 1, MAY_CHANGE: 2}
+LABELS = {FAILURE_RISK: "Will likely fail", SAFE: "Safe fix: results stay the same",
+          MAY_CHANGE: "May change results: check before using"}
+
+# What each finding's fix would change, in plain words, and words a researcher might use for that thing in the
+# study file's must_not_change list. A match means the fix is ruled out: the finding is still reported, but no
+# change touching that item may be proposed.
+TOUCHES = {
+    "time_limit_too_short": ("the time limit in the sbatch file", ["time limit", "--time", "walltime"]),
+    "time_overrequested": ("the time limit in the sbatch file", ["time limit", "--time", "walltime"]),
+    "gpu_requested_unused": ("the GPU request in the sbatch file", ["gpu", "hardware", "gres"]),
+    "oversized_gpu": ("the GPU type requested", ["gpu", "hardware"]),
+    "memory_overrequested": ("the memory request in the sbatch file", ["memory request", "--mem"]),
+    "cpus_overrequested": ("the CPU request in the sbatch file", ["cpu request", "--cpus"]),
+    "dataloader_bound": ("data loading settings (worker processes, pinned memory)",
+                         ["data loading", "dataloader", "num_workers", "workers"]),
+    "io_bound": ("where and how the data is read", ["data loading", "data location", "storage"]),
+    "gpu_underutilized": ("nothing yet: it asks for a closer look", []),
+    "low_gpu_util_history": ("nothing yet: it asks for a closer look", []),
+    "memory_near_limit": ("the batch size or memory-saving settings", ["batch"]),
+    "memory_headroom": ("the batch size (and usually the learning rate)", ["batch", "learning rate"]),
+    "no_mixed_precision": ("numerical precision", ["precision", "fp16", "bf16", "bfloat", "float", "dtype",
+                                                   "numerics"]),
+    "slow_startup": ("caching of precomputed features", ["cach", "feature", "embedding"]),
+    "uncached_features": ("caching of precomputed features", ["cach", "feature", "embedding"]),
+    "no_checkpoint": ("adds checkpoint saving", ["checkpoint"]),
+    "no_subset_flag": ("adds a small-subset option", ["subset"]),
+    "no_progress_markers": ("adds two progress print lines", ["print", "logging"]),
+    "profile_failed": ("the bug or setup error in the script", []),
+    "over_budget": ("the size or configuration of the job", ["dataset", "epoch", "model", "configuration"]),
+    "early_failures": ("how jobs are checked before submitting", []),
+    "timeouts": ("time limits and checkpointing", ["time limit", "checkpoint"]),
+}
+
+
+def study_conflicts(finding_id: str, must_not_change: list[str]) -> list[str]:
+    keywords = TOUCHES.get(finding_id, ("", []))[1]
+    return [item for item in must_not_change if any(k in item.lower() for k in keywords)]
+
+
+def tag(f: "Finding", must_not_change: list[str]) -> dict:
+    d = asdict(f)
+    d["label"] = LABELS[f.risk]
+    d["changes"] = TOUCHES.get(f.id, ("see the suggestion", []))[0]
+    d["conflicts_with_study"] = study_conflicts(f.id, must_not_change)
+    if d["conflicts_with_study"]:
+        d["verification"] = ("ruled out by the study file: do not propose a change to "
+                             + ", ".join(f"'{c}'" for c in d["conflicts_with_study"]))
+    elif f.risk == MAY_CHANGE:
+        d["verification"] = "required before recommending (verify_change against the study's outputs)"
+    else:
+        d["verification"] = "not needed"
+    return d
 
 LOW_UTIL_PCT = 40
 COMPUTE_BOUND_UTIL_PCT = 60
@@ -14,7 +66,10 @@ CPU_PEGGED_PCT = 85
 MEM_HEADROOM_FRAC = 0.5
 MEM_NEAR_LIMIT_FRAC = 0.9
 MEM_OVERREQUEST_FRAC = 0.25
+MEM_OVERREQUEST_MIN_EXCESS_MB = 8 * 1024  # smaller excesses barely affect scheduling
 SLOW_STARTUP_S = 30
+STARTUP_SHARE_OF_RUN = 0.1
+MIN_CPU_SAMPLES = 10  # about 2 s of steady state at the default 0.2 s sampling interval
 LONG_JOB_H = 2
 
 CHECKPOINT = re.compile(r"torch\.save|save_pretrained|save_checkpoint|ModelCheckpoint|save_state|\.save\(")
@@ -106,7 +161,7 @@ def _with_caveat(evidence: list[str], caveat: str) -> list[str]:
     return evidence + ([caveat] if caveat else [])
 
 
-def from_profile(profile: dict, source: str | None) -> list[Finding]:
+def from_profile(profile: dict, source: str | None, estimate: dict | None = None) -> list[Finding]:
     out = []
     gpu, cpu = profile.get("gpu", {}), profile.get("cpu", {})
     ceiling, caveat = _gpu_evidence(gpu)
@@ -128,6 +183,8 @@ def from_profile(profile: dict, source: str | None) -> list[Finding]:
                            "playbook/instrumentation.md"))
 
     util, cpu_pct = gpu.get("mean_util_pct"), cpu.get("mean_pct")
+    if cpu.get("n_samples", MIN_CPU_SAMPLES) < MIN_CPU_SAMPLES:
+        cpu_pct = None  # too short a profile to say whether the job waits or computes
     if uses_gpu(source) is False:
         if cpu_pct is not None and cpu_pct < 50:
             out.append(Finding("io_bound", "Job mostly waiting: CPU idle", SAFE, "medium",
@@ -135,7 +192,7 @@ def from_profile(profile: dict, source: str | None) -> list[Finding]:
                                 "script uses no GPU framework, so GPU telemetry was ignored"],
                                "Find what each step waits on (disk, network, sleeps, remote calls) and overlap or "
                                "cache it.", "playbook/dataloading.md"))
-        return out + _startup(profile, source)
+        return out + _startup(profile, source, estimate)
 
     loaders = dataloader_calls(source) if source else []
     if util is not None and util < LOW_UTIL_PCT:
@@ -183,14 +240,22 @@ def from_profile(profile: dict, source: str | None) -> list[Finding]:
                                "Request a smaller GPU type or MIG partition if the cluster offers one; usually shorter "
                                "queues and the same results.", "playbook/slurm-requests.md"))
 
-    return out + _startup(profile, source)
+    return out + _startup(profile, source, estimate)
 
 
-def _startup(profile: dict, source: str | None) -> list[Finding]:
+def _startup(profile: dict, source: str | None, estimate: dict | None = None) -> list[Finding]:
+    """Setup time matters relative to the whole run: 55 s is noise in a 2 h job but a third of a 3 min job."""
     out = []
     ttfs, wall = profile.get("time_to_first_step_s"), profile.get("wall_s") or 0
-    if ttfs is not None and ttfs > max(SLOW_STARTUP_S, 0.25 * wall):
-        evidence = [f"{ttfs:.0f} s before the first training step ({ttfs / max(wall, 1e-9):.0%} of the profile)"]
+    full_s = (((estimate or {}).get("runtime_h") or {}).get("point") or 0) * 3600
+    if full_s:
+        slow = ttfs is not None and ttfs > max(SLOW_STARTUP_S, STARTUP_SHARE_OF_RUN * full_s)
+        share = f"{ttfs / full_s:.0%} of the estimated full run" if ttfs is not None else ""
+    else:
+        slow = ttfs is not None and ttfs > max(SLOW_STARTUP_S, 0.25 * wall)
+        share = f"{ttfs / max(wall, 1e-9):.0%} of the profile" if ttfs is not None else ""
+    if slow:
+        evidence = [f"{ttfs:.0f} s before the first training step ({share})"]
         if source and FEATURES.search(source) and not CACHE.search(source):
             evidence.append("script computes features/embeddings with no sign of caching them to disk")
         out.append(Finding("slow_startup", "Expensive setup before training starts", SAFE, "medium", evidence,
@@ -288,7 +353,7 @@ def from_requests(sbatch: dict, profile: dict | None, source: str | None, estima
                            {"gpu_hours": gpu_hours} if gpu_hours else {}))
     req = parse_mem_mb(sbatch["mem"]) if sbatch.get("mem") else None
     peak = ((profile or {}).get("cpu") or {}).get("peak_rss_mb")
-    if req and peak and peak < MEM_OVERREQUEST_FRAC * req:
+    if req and peak and peak < MEM_OVERREQUEST_FRAC * req and req - 1.5 * peak >= MEM_OVERREQUEST_MIN_EXCESS_MB:
         out.append(Finding("memory_overrequested", "Memory requested but unused", SAFE, "low",
                            [f"--mem={sbatch['mem']} ({req:.0f} MB) vs {peak:.0f} MB peak in the profile",
                             "measured on a subset; the full run may need more"],
@@ -310,10 +375,10 @@ def mixed_precision_finding(profile: dict, source: str) -> Finding | None:
 
 
 def diagnose(profile: dict | None = None, estimate: dict | None = None, source: str | None = None,
-             history_summary: dict | None = None, sbatch: dict | None = None) -> dict:
+             history_summary: dict | None = None, sbatch: dict | None = None, study: dict | None = None) -> dict:
     findings: list[Finding] = []
     if profile:
-        findings += from_profile(profile, source)
+        findings += from_profile(profile, source, estimate)
         if source and (f := mixed_precision_finding(profile, source)):
             findings.append(f)
     if source:
@@ -333,4 +398,8 @@ def diagnose(profile: dict | None = None, estimate: dict | None = None, source: 
     if any(f.id == "slow_startup" for f in unique):
         unique = [f for f in unique if f.id != "uncached_features"]
     unique.sort(key=lambda f: RISK_ORDER[f.risk])
-    return {"findings": [asdict(f) for f in unique], "counts": {r: sum(f.risk == r for f in unique) for r in RISK_ORDER}}
+    must_not_change = [str(x) for x in (study or {}).get("must_not_change") or []]
+    tagged = [tag(f, must_not_change) for f in unique]
+    counts = {r: sum(f.risk == r for f in unique) for r in RISK_ORDER}
+    counts["ruled_out_by_study"] = sum(bool(t["conflicts_with_study"]) for t in tagged)
+    return {"findings": tagged, "counts": counts}

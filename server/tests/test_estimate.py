@@ -39,8 +39,26 @@ def test_measured_estimate_math():
     assert r["runtime_h"] == {"low": 0.8, "point": 1.0, "high": 1.25}
     assert r["gpu_hours"]["point"] == 2.0
     assert r["usd"]["point"] == 2.0 * s["rates"]["usd_per_gpu_hour"]
-    assert r["kwh"]["point"] == pytest.approx(2.0 * 200 * 1.3 / 1000)
+    # simulated power (mock adapter) must not be used: energy falls back to the study's rated power
+    assert r["kwh"]["point"] == pytest.approx(2.0 * s["rates"]["gpu_tdp_watts"] * 1.3 / 1000)
+    assert r["power_source"].startswith("assumed") and "not used" in r["power_source"]
     assert any("mock" in w for w in r["warnings"])
+
+
+def test_measured_power_is_used():
+    s = study.load(__import__("pathlib").Path("/nonexistent"))
+    gpu = {"adapter": "nvml", "measured": True, "mean_power_w": 180.0, "peak_mem_mb": 1, "mem_total_mb": 2}
+    r = estimate(s, profile=profile(gpu=gpu), gpus=1)
+    assert r["kwh"]["point"] == pytest.approx(1.0 * 180 * 1.3 / 1000)
+    assert r["power_source"].startswith("measured")
+
+
+def test_cpu_only_script_energy_note(tmp_path):
+    script = tmp_path / "train.py"
+    script.write_text("import json\nprint('hi')\n")
+    s = study.load(tmp_path)
+    r = estimate(s, script_path=str(script), profile=profile(), gpus=1)
+    assert any("no GPU framework" in a for a in r["assumptions"])
 
 
 def test_warnings(tmp_path):
@@ -62,3 +80,23 @@ def test_upper_bound_and_insufficient(tmp_path):
     r = estimate(s, sbatch_path=str(sb))
     assert r["gpu_hours"] == {"low": None, "point": None, "high": 8.0}
     assert estimate(s)["basis"] == "insufficient"
+
+
+def test_range_contains_point_with_bursty_timestamps():
+    """Progress lines read in bursts give near-zero time gaps between steps; the range must still bracket the point."""
+    from preflight_mcp.profile import summarize_markers
+    markers = []
+    t, items = 0.0, 0
+    for burst in range(40):           # 40 bursts, 0.5 s apart, 50 steps each read at almost the same instant
+        t += 0.5
+        for k in range(50):
+            items += 64
+            markers.append((t + k * 1e-6, {"items": items}))
+    m = summarize_markers(markers)
+    mean = m["throughput_items_per_s"]
+    assert 0.9 * mean < m["throughput_p25"] <= m["throughput_p75"] < 1.1 * mean  # per-step rates would be ~1e9/s
+    s = study.load(__import__("pathlib").Path("/nonexistent"))
+    r = estimate(s, profile=profile(throughput_items_per_s=m["throughput_items_per_s"], throughput_p25=m["throughput_p25"],
+                                    throughput_p75=m["throughput_p75"]), gpus=1)
+    rt = r["runtime_h"]
+    assert rt["low"] <= rt["point"] <= rt["high"]

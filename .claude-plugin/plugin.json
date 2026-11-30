@@ -1,6 +1,6 @@
 {
   "name": "preflight",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compute-aware layer between researchers, coding agents and GPU clusters: estimate, profile and diagnose jobs before they launch.",
   "mcpServers": {
     "preflight": {

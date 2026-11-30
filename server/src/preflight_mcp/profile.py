@@ -38,11 +38,32 @@ def summarize_markers(markers: list[tuple[float, dict]]) -> dict:
         out["time_to_first_step_s"] = round(steps[0][0], 3)
     if len(steps) >= 2 and steps[-1][0] > steps[0][0]:
         out["throughput_items_per_s"] = (steps[-1][1] - steps[0][1]) / (steps[-1][0] - steps[0][0])
-        rates = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(steps, steps[1:]) if b[0] > a[0]]
-        if len(rates) >= 2:
+        rates = window_rates(steps)
+        if len(rates) >= 4:
             q = statistics.quantiles(rates, n=4)
             out["throughput_p25"], out["throughput_p75"] = q[0], q[2]
     return out
+
+
+def window_rates(steps: list[tuple[float, float]], max_windows: int = 10, min_window_s: float = 0.5) -> list[float]:
+    """Throughput in equal time windows across the steady state.
+
+    Per-step rates are unreliable: progress lines are often read in bursts, so consecutive steps can arrive
+    microseconds apart. Counting items finished per window of wall time is robust to that.
+    """
+    t0, t1 = steps[0][0], steps[-1][0]
+    n = min(max_windows, int((t1 - t0) / min_window_s))
+    if n < 2:
+        return []
+    width = (t1 - t0) / n
+    rates, j, done = [], 0, steps[0][1]
+    for w in range(1, n + 1):
+        edge = t0 + w * width
+        while j + 1 < len(steps) and steps[j + 1][0] <= edge + 1e-12:
+            j += 1
+        rates.append((steps[j][1] - done) / width)
+        done = steps[j][1]
+    return rates
 
 
 def summarize_gpu(samples, adapter: TelemetryAdapter) -> dict:
@@ -146,6 +167,7 @@ def run_profile(cmd: str, cwd: str, subset: int, max_seconds: float,
         "cpu": {
             "mean_pct": round(statistics.fmean(cpu_window), 1) if cpu_window else None,
             "peak_rss_mb": round(max(rss), 1) if rss else None,
+            "n_samples": len(cpu_window),
         },
         "stdout_tail": out_lines[-TAIL:],
         "stderr_tail": err_lines[-TAIL:],
