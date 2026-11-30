@@ -143,7 +143,8 @@ def diagnose(script_path: str | None = None, sbatch_path: str | None = None, pro
         else:
             notes.append(hist["message"])
     sbatch = est.parse_sbatch(Path(sbatch_path).read_text()) if sbatch_path else None
-    result = diag.diagnose(profile, estimate, source, summary, sbatch, study.load(root))
+    extra, missing = diag.local_imports(source, Path(script_path).resolve().parent) if source else ("", [])
+    result = diag.diagnose(profile, estimate, source, summary, sbatch, study.load(root), extra, missing)
     result["notes"] = notes
     return result
 

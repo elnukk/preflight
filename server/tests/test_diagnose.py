@@ -174,3 +174,26 @@ def test_small_memory_overrequest_is_not_flagged():
     assert not from_requests({"mem": "2G"}, prof, "x=1\n", None)          # 2 GB for a 15 MB job: not worth a finding
     ids = [f.id for f in from_requests({"mem": "64G"}, prof, "x=1\n", None)]
     assert ids == ["memory_overrequested"]
+
+
+def test_trainer_counts_as_checkpointing_and_resume_lowers_confidence():
+    from preflight_mcp.diagnose import from_source
+    long_est = {"runtime_h": {"low": 3, "point": 4, "high": 5}}
+    assert "no_checkpoint" not in [f.id for f in from_source("import lightning as L\ntrainer = L.Trainer()\n", long_est)]
+    resumable = ("import os, json\nfor x in items:\n    out = f'res/{x}.json'\n    if os.path.exists(out):\n"
+                 "        continue\n    open(out, 'w').write(json.dumps(run(x)))\n")
+    f = next(f for f in from_source(resumable, long_est) if f.id == "no_checkpoint")
+    assert f.confidence == "low" and any("skip work" in e for e in f.evidence)
+
+
+def test_gpu_unused_reads_local_modules(tmp_path):
+    from preflight_mcp.diagnose import diagnose, local_imports
+    (tmp_path / "functions.py").write_text("import jax\n")
+    script = "from functions import *\nimport os\nrun()\n"
+    found, missing = local_imports(script, tmp_path)
+    assert "import jax" in found and missing == []
+    ids = {f["id"] for f in diagnose(source=script, sbatch={"gpus": 1}, extra_source=found)["findings"]}
+    assert "gpu_requested_unused" not in ids
+    out = diagnose(source="from helpers import *\n", sbatch={"gpus": 1}, unresolved_imports=["helpers"])["findings"]
+    f = next(f for f in out if f["id"] == "gpu_requested_unused")
+    assert f["confidence"] == "low" and any("helpers" in e for e in f["evidence"])

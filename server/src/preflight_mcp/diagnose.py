@@ -72,7 +72,10 @@ STARTUP_SHARE_OF_RUN = 0.1
 MIN_CPU_SAMPLES = 10  # about 2 s of steady state at the default 0.2 s sampling interval
 LONG_JOB_H = 2
 
-CHECKPOINT = re.compile(r"torch\.save|save_pretrained|save_checkpoint|ModelCheckpoint|save_state|\.save\(")
+CHECKPOINT = re.compile(r"torch\.save|save_pretrained|save_checkpoint|ModelCheckpoint|save_state|\.save\(|"
+                        r"\bTrainer\(|save_steps|resume_from_checkpoint|ckpt_path")  # HF/Lightning Trainers checkpoint by default
+RESUMABLE = re.compile(r"\.exists\(|os\.path\.isfile\(")
+WRITES_OUTPUT = re.compile(r"to_csv|to_parquet|np\.save|json\.dump|pickle\.dump|\.write\(|save_\w+\(|savez")
 MIXED_PRECISION = re.compile(r"autocast|GradScaler|bf16|fp16|bfloat16|float16|mixed_precision")
 SUBSET = re.compile(r"PREFLIGHT_SUBSET|--(subset|debug|limit|max[-_]samples|n[-_]samples|num[-_]samples|smoke)")
 FEATURES = re.compile(r"\b(embed\w*|encode|extract_features|feature_extractor|get_features|hidden_states)\b")
@@ -268,9 +271,14 @@ def from_source(source: str, estimate: dict | None) -> list[Finding]:
     out = []
     long_job = estimate and ((estimate.get("runtime_h") or {}).get("high") or 0) > LONG_JOB_H
     if long_job and not CHECKPOINT.search(source):
-        out.append(Finding("no_checkpoint", "Long job without checkpointing", FAILURE_RISK, "medium",
-                           [f"estimated up to {estimate['runtime_h']['high']} h", "no checkpoint-saving call found"],
-                           "Save model/optimizer state periodically and resume from the last checkpoint, so a "
+        evidence = [f"estimated up to {estimate['runtime_h']['high']} h", "no checkpoint-saving call found"]
+        confidence = "medium"
+        if RESUMABLE.search(source) and WRITES_OUTPUT.search(source):
+            confidence = "low"
+            evidence.append("the script checks for existing files and writes outputs, so it may already skip work "
+                            "finished by an earlier run; check before changing anything")
+        out.append(Finding("no_checkpoint", "Long job without checkpointing", FAILURE_RISK, confidence, evidence,
+                           "Save model/optimizer state (or finished outputs) periodically and resume from them, so a "
                            "timeout or preemption does not discard the run.", "playbook/failures.md"))
     if not SUBSET.search(source):
         out.append(Finding("no_subset_flag", "No way to run on a small subset", SAFE, "medium",
@@ -339,15 +347,51 @@ def from_history(summary: dict) -> list[Finding]:
     return out
 
 
-def from_requests(sbatch: dict, profile: dict | None, source: str | None, estimate: dict | None) -> list[Finding]:
+def local_imports(source: str, folder) -> tuple[str, list[str]]:
+    """Source of modules the script imports from its own folder, and local-looking imports that were not found.
+
+    `from functions import *` hides GPU code in functions.py; reading it avoids a false "GPU never used".
+    """
+    from pathlib import Path
+    folder = Path(folder)
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return "", []
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split(".")[0])
+        elif isinstance(node, ast.ImportFrom) and node.level:
+            names.add((node.module or "").split(".")[0])
+    found, missing = [], []
+    for name in sorted(n for n in names if n):
+        for cand in (folder / f"{name}.py", folder / name / "__init__.py"):
+            if cand.is_file():
+                found.append(cand.read_text(errors="replace"))
+                break
+        else:
+            star = re.search(rf"^\s*from\s+{re.escape(name)}\s+import\s+\*", source, re.M)
+            if star:
+                missing.append(name)
+    return "\n".join(found), missing
+
+
+def from_requests(sbatch: dict, profile: dict | None, source: str | None, estimate: dict | None,
+                  unresolved_imports: list[str] | None = None) -> list[Finding]:
     """Compare what the sbatch file requests with what one profiled run used."""
     out = []
     gpus = sbatch.get("gpus")
     if gpus and uses_gpu(source) is False:
         gpu_hours = ((estimate or {}).get("gpu_hours") or {}).get("point")
-        out.append(Finding("gpu_requested_unused", "GPU requested but the script never uses one", SAFE, "medium",
-                           [f"sbatch requests {gpus} GPU(s)",
-                            "the script imports no GPU framework and never mentions CUDA"],
+        evidence = [f"sbatch requests {gpus} GPU(s)", "the script imports no GPU framework and never mentions CUDA"]
+        if unresolved_imports:
+            evidence.append("it imports modules Preflight could not read (" + ", ".join(unresolved_imports) +
+                            "), which may use the GPU")
+        out.append(Finding("gpu_requested_unused", "GPU requested but the script never uses one", SAFE,
+                           "low" if unresolved_imports else "medium", evidence,
                            "Drop --gres/--gpus and run on a CPU partition, unless the sbatch script also runs other "
                            "GPU programs.", "playbook/slurm-requests.md",
                            {"gpu_hours": gpu_hours} if gpu_hours else {}))
@@ -375,8 +419,12 @@ def mixed_precision_finding(profile: dict, source: str) -> Finding | None:
 
 
 def diagnose(profile: dict | None = None, estimate: dict | None = None, source: str | None = None,
-             history_summary: dict | None = None, sbatch: dict | None = None, study: dict | None = None) -> dict:
+             history_summary: dict | None = None, sbatch: dict | None = None, study: dict | None = None,
+             extra_source: str = "", unresolved_imports: list[str] | None = None) -> dict:
+    """extra_source: text of local modules the script imports; it counts for the text-based checks."""
     findings: list[Finding] = []
+    if source is not None and extra_source:
+        source = source + "\n" + extra_source
     if profile:
         findings += from_profile(profile, source, estimate)
         if source and (f := mixed_precision_finding(profile, source)):
@@ -388,7 +436,7 @@ def diagnose(profile: dict | None = None, estimate: dict | None = None, source: 
     if history_summary:
         findings += from_history(history_summary)
     if sbatch := sbatch or (estimate or {}).get("sbatch"):
-        findings += from_requests(sbatch, profile, source, estimate)
+        findings += from_requests(sbatch, profile, source, estimate, unresolved_imports)
 
     seen, unique = set(), []
     for f in findings:
