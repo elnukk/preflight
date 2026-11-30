@@ -14,6 +14,7 @@ from .adapters import TelemetryAdapter
 MARKER = re.compile(r"\[preflight\]\s+(.*)")
 KV = re.compile(r"(\w+)=([-+\d.eE]+)")
 TAIL = 30
+WARMUP_FRAC = 0.2  # share of the measured span treated as warm-up
 
 
 def parse_marker(line: str) -> dict | None:
@@ -37,6 +38,13 @@ def summarize_markers(markers: list[tuple[float, dict]]) -> dict:
     if steps:
         out["time_to_first_step_s"] = round(steps[0][0], 3)
     if len(steps) >= 2 and steps[-1][0] > steps[0][0]:
+        # Skip a warm-up stretch after the first step (DataLoader workers and caches are still starting), when
+        # enough steps remain after it to measure the steady rate.
+        cut = steps[0][0] + WARMUP_FRAC * (steps[-1][0] - steps[0][0])
+        rest = [s for s in steps if s[0] >= cut]
+        if len(rest) >= 5 and rest[-1][0] > rest[0][0]:
+            out["warmup_s"] = round(rest[0][0] - steps[0][0], 3)
+            steps = rest
         out["throughput_items_per_s"] = (steps[-1][1] - steps[0][1]) / (steps[-1][0] - steps[0][0])
         rates = window_rates(steps)
         if len(rates) >= 4:

@@ -41,9 +41,16 @@ when it touches something listed under `must_not_change`. Fixes that may change 
 its tolerance.
 
 **Launch guard.** When Claude is about to launch a job (`sbatch`, `srun`, `torchrun`, `accelerate launch`,
-`python train.py`, also through `ssh`), a hook checks for an up-to-date estimate. Without one it asks first (`warn`)
-or refuses (`block`). Reading or editing job files (`cat train.sbatch`, `git add train.sbatch`) is never stopped.
-Prefix a command with `PREFLIGHT_SKIP=1` to launch anyway.
+`python train.py`, also through `ssh`), a hook checks the newest Preflight check of those files. The launch goes
+through only if the files were checked after their last edit and the check found no failure risks; otherwise it
+asks first (`warn`) or refuses (`block`), says which risks remain, and, on a cluster, how often this job was
+submitted in the last 30 days and how many of those runs failed. Reading or editing job files (`cat train.sbatch`,
+`git add train.sbatch`) is never stopped. Prefix a command with `PREFLIGHT_SKIP=1` to launch anyway.
+
+**After a fix.** Once you approve a fix, Claude applies it and checks again (reusing the profile when only the
+sbatch file changed). Each check also says what is at stake: GPU-hours and dollars lost if a failure risk happens,
+and saved by the safe fixes. In an interactive session Claude asks which findings you will act on and which look
+wrong, and records your answers in `.preflight/feedback.jsonl`.
 
 **Telemetry.** GPU readings come from NVML or `nvidia-smi` when a GPU is present. On a machine without one, a replayed
 trace is used and every report says the GPU numbers are simulated. Choose with `PREFLIGHT_ADAPTER` (`auto`, `nvml`,
@@ -58,7 +65,7 @@ suggests this two-line patch when a script lacks it.
 | Path | What it is |
 |---|---|
 | `.claude-plugin/plugin.json`, `marketplace.json` | Plugin manifest (declares the MCP server) and the marketplace entry used by the install commands |
-| `server/src/preflight_mcp/server.py` | MCP server: tools `capabilities`, `init_study`, `profile_run`, `estimate_job`, `diagnose`, `verify_change`, `slurm_history` |
+| `server/src/preflight_mcp/server.py` | MCP server: tools `capabilities`, `init_study`, `profile_run`, `estimate_job`, `diagnose`, `verify_change`, `slurm_history`, `record_feedback` |
 | `server/src/preflight_mcp/profile.py` | Runs a job on a subset and measures throughput, startup time, CPU, memory and GPU use |
 | `server/src/preflight_mcp/estimate.py` | Turns a profile into low/point/high runtime, GPU-hours, cost, energy and CO2 |
 | `server/src/preflight_mcp/diagnose.py` | Rule-based detectors, risk classes and tags linking findings to the study file |

@@ -37,6 +37,7 @@ TOUCHES = {
     "profile_failed": ("the bug or setup error in the script", []),
     "over_budget": ("the size or configuration of the job", ["dataset", "epoch", "model", "configuration"]),
     "early_failures": ("how jobs are checked before submitting", []),
+    "previous_failures": ("the error that made earlier runs of this job fail", []),
     "timeouts": ("time limits and checkpointing", ["time limit", "checkpoint"]),
 }
 
@@ -309,11 +310,21 @@ def from_estimate(estimate: dict) -> list[Finding]:
     return out
 
 
-def from_history(summary: dict) -> list[Finding]:
+def from_history(summary: dict, job_name: str | None = None) -> list[Finding]:
     out = []
     n = summary.get("n_jobs", 0)
     if n == 0:
         return out
+    mine = (summary.get("by_name") or {}).get(job_name) if job_name else None
+    if mine and mine["failed"]:
+        evidence = [f"job '{job_name}' was submitted {mine['runs']} times before: {', '.join(mine['states'])}"]
+        if mine["completed"]:
+            evidence.append(f"runs that finished took a median of {mine['median_elapsed_h']} h")
+        out.append(Finding("previous_failures", "This job has failed before", FAILURE_RISK,
+                           "high" if mine["failed"] >= 2 else "medium", evidence,
+                           "Look at the last failed run's log (slurm-<jobid>.out) and fix that error before "
+                           "resubmitting; a short profile_run reproduces most early failures in seconds.",
+                           "playbook/failures.md"))
     if summary["n_early_failures"]:
         out.append(Finding("early_failures", "Jobs failing in their first minutes", FAILURE_RISK, "high",
                            [f"{summary['n_early_failures']} of {n} jobs failed within 10 minutes",
@@ -420,8 +431,10 @@ def mixed_precision_finding(profile: dict, source: str) -> Finding | None:
 
 def diagnose(profile: dict | None = None, estimate: dict | None = None, source: str | None = None,
              history_summary: dict | None = None, sbatch: dict | None = None, study: dict | None = None,
-             extra_source: str = "", unresolved_imports: list[str] | None = None) -> dict:
-    """extra_source: text of local modules the script imports; it counts for the text-based checks."""
+             extra_source: str = "", unresolved_imports: list[str] | None = None,
+             job_name: str | None = None) -> dict:
+    """extra_source: text of local modules the script imports; it counts for the text-based checks.
+    job_name: the Slurm job name (default: from the sbatch file), to look up earlier runs of this job."""
     findings: list[Finding] = []
     if source is not None and extra_source:
         source = source + "\n" + extra_source
@@ -434,7 +447,7 @@ def diagnose(profile: dict | None = None, estimate: dict | None = None, source: 
     if estimate:
         findings += from_estimate(estimate)
     if history_summary:
-        findings += from_history(history_summary)
+        findings += from_history(history_summary, job_name or (sbatch or (estimate or {}).get("sbatch") or {}).get("job_name"))
     if sbatch := sbatch or (estimate or {}).get("sbatch"):
         findings += from_requests(sbatch, profile, source, estimate, unresolved_imports)
 
@@ -450,4 +463,19 @@ def diagnose(profile: dict | None = None, estimate: dict | None = None, source: 
     tagged = [tag(f, must_not_change) for f in unique]
     counts = {r: sum(f.risk == r for f in unique) for r in RISK_ORDER}
     counts["ruled_out_by_study"] = sum(bool(t["conflicts_with_study"]) for t in tagged)
-    return {"findings": tagged, "counts": counts}
+    return {"findings": tagged, "counts": counts, "waste": waste_summary(unique, study)}
+
+
+def waste_summary(findings: list["Finding"], study: dict | None) -> dict:
+    """GPU-hours (and dollars) at stake in this check: lost if a failure risk happens, saved by the safe fixes."""
+    rate = (((study or {}).get("rates") or {}).get("usd_per_gpu_hour")) or 2.0
+    at_risk = sum(f.est_savings.get("gpu_hours_at_risk") or 0 for f in findings if f.risk == FAILURE_RISK)
+    avoidable = sum(f.est_savings.get("gpu_hours") or 0 for f in findings if f.risk == SAFE)
+    past = sum(f.est_savings.get("gpu_hours_failed") or 0 for f in findings)
+    out = {"gpu_hours_at_risk": round(at_risk, 3), "usd_at_risk": round(at_risk * rate, 2),
+           "gpu_hours_avoidable": round(avoidable, 3), "usd_avoidable": round(avoidable * rate, 2)}
+    if past:
+        out.update(gpu_hours_spent_on_failed_jobs=round(past, 3), usd_spent_on_failed_jobs=round(past * rate, 2))
+    out["basis"] = ("at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a "
+                    "GPU the script never uses; spent on failed jobs: from Slurm history")
+    return out

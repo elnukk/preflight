@@ -147,19 +147,68 @@ def find_root(start: Path) -> Path | None:
     return None
 
 
-def has_fresh_estimate(target: Path, root: Path) -> bool:
-    est_dir = root / ".preflight" / "estimates"
-    if not est_dir.is_dir():
-        return False
+def latest_fresh(target: Path, root: Path, kind: str) -> dict | None:
+    """Newest record of `kind` (estimates, diagnoses) for this file made after the file was last changed."""
+    d = root / ".preflight" / kind
+    if not d.is_dir():
+        return None
     mtime = target.stat().st_mtime
-    for f in est_dir.glob("*.json"):
+    best = None
+    for f in d.glob("*.json"):
         try:
             rec = json.loads(f.read_text())
         except (OSError, json.JSONDecodeError):
             continue
         if str(target) in rec.get("keys", []) and rec.get("created_at", 0) >= mtime:
-            return True
-    return False
+            if best is None or rec["created_at"] > best["created_at"]:
+                best = rec
+    return best
+
+
+def has_fresh_estimate(target: Path, root: Path) -> bool:
+    return latest_fresh(target, root, "estimates") is not None
+
+
+def open_failure_risks(targets: list[Path], root: Path) -> list[str] | None:
+    """None when no target has a fresh estimate; else the failure risks the latest check still shows."""
+    risks, any_estimate = [], False
+    for t in targets:
+        est = latest_fresh(t, root, "estimates")
+        if not est:
+            continue
+        any_estimate = True
+        risks += est.get("failure_risks") or []
+        diag = latest_fresh(t, root, "diagnoses")
+        if diag and diag["created_at"] >= est["created_at"]:
+            risks += diag.get("failure_risks") or []
+    return list(dict.fromkeys(risks)) if any_estimate else None
+
+
+JOB_NAME = re.compile(r"^#SBATCH\s+(?:--job-name[= ]|-J\s*)(\S+)", re.M)
+
+
+def previous_runs(targets: list[Path]) -> str:
+    """'This job (name) was submitted N times in the last 30 days; M failed.' when Slurm accounting is reachable."""
+    import shutil
+    import subprocess
+    sb = next((t for t in targets if t.suffix in (".sbatch", ".slurm", ".sh")), None)
+    if not sb or not shutil.which("sacct"):
+        return ""
+    names = JOB_NAME.findall(sb.read_text(errors="replace"))
+    if not names:
+        return ""
+    name = names[-1]
+    try:
+        out = subprocess.run(["sacct", "--name", name, "-S", "now-30days", "--parsable2", "--noheader", "-o",
+                              "JobID,JobName,State"], capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    states = [row[2].split()[0] for line in out.splitlines() if len(row := line.split("|")) >= 3
+              and "." not in row[0] and row[1] == name]
+    if not states:
+        return ""
+    failed = sum(s.startswith(("FAILED", "TIMEOUT", "OUT_OF_MEMORY", "NODE_FAIL")) for s in states)
+    return f" This job ({name}) was submitted {len(states)} times in the last 30 days; {failed} failed."
 
 
 def hook_mode(root: Path | None) -> str:
@@ -180,15 +229,19 @@ def decide(data: dict) -> dict | None:
     cwd = Path(data.get("cwd") or ".")
     targets = [p.resolve() for t in TARGET.findall(cmd) if (p := (cwd / Path(t).expanduser())).is_file()]
     root = next((r for t in targets if (r := find_root(t.parent))), None) or find_root(cwd.resolve())
-    if root and any(has_fresh_estimate(t, root) for t in targets):
-        return None
+    risks = open_failure_risks(targets, root) if root else None
+    if risks == []:
+        return None  # checked after the last edit, and the check found nothing that would make the job fail
 
     mode = hook_mode(root)
     names = ", ".join(t.name for t in targets) or "this job"
-    reason = (
-        f"Preflight: no up-to-date estimate for {names}. Run /preflight:preflight (profile_run + estimate_job) "
-        "before launching, or prefix the command with PREFLIGHT_SKIP=1 to launch anyway."
-    )
+    if risks:
+        reason = (f"Preflight: the latest check of {names} still shows failure risks: {'; '.join(risks)}. Fix them "
+                  "and re-run the estimate, or prefix the command with PREFLIGHT_SKIP=1 to launch anyway.")
+    else:
+        reason = (f"Preflight: no up-to-date estimate for {names}. Run /preflight:preflight (profile_run + "
+                  "estimate_job) before launching, or prefix the command with PREFLIGHT_SKIP=1 to launch anyway.")
+    reason += previous_runs(targets)
     return {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",

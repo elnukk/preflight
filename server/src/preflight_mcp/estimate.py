@@ -12,6 +12,10 @@ HINT_NAMES = {
     "batch_size": "batch_size", "max_steps": "max_steps",
 }
 SBATCH = re.compile(r"^#SBATCH\s+(.*)$", re.M)
+# Smallest half-width of the runtime range, as a share of the point estimate. The measured spread only reflects
+# step-to-step jitter on the subset, not the error of extrapolating to the full run. Set from the laptop accuracy
+# runs (evals/results/accuracy_laptop-cpu.json); checked on held-out jobs and real-GPU runs.
+MIN_SPREAD = 0.15
 
 
 def parse_time_limit(value: str) -> float | None:
@@ -64,6 +68,8 @@ def parse_sbatch(text: str) -> dict:
                 out["cpus_per_task"] = int(val)
             elif key == "--mem" and val:
                 out["mem"] = val
+            elif key in ("--job-name", "-J") and val:
+                out["job_name"] = val
     if "gpus" in out and out.get("nodes", 1) > 1:
         out["gpus"] *= out["nodes"]
     return out
@@ -130,7 +136,7 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
         point = work / tp / 3600 + startup
         if p25 and p75:
             low, high = work / p75 / 3600 + startup, work / p25 / 3600 + startup
-            low, high = min(low, point), max(high, point)  # the range always brackets the point estimate
+            low, high = min(low, point * (1 - MIN_SPREAD)), max(high, point * (1 + MIN_SPREAD))
         else:
             low, high = point * 0.7, point * 1.3
             assumptions.append("too few progress steps for a measured spread; using ±30%")
@@ -168,20 +174,26 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
     assumptions.append(f"energy: {power_source}, times PUE {rates['pue']}")
     kwh = _scale(gpu_hours, power_w * rates["pue"] / 1000)
 
+    failure_risks = []
     if gpu_info and not gpu_info.get("measured", True):
         warnings.append(f"GPU telemetry is from the '{gpu_info.get('adapter')}' adapter, not real hardware")
     if profile.get("exit_code") not in (None, 0) and not profile.get("timed_out"):
         warnings.append(f"profile run exited with code {profile['exit_code']}; fix this before launching")
+        failure_risks.append(warnings[-1])
     if limit and runtime["high"] and runtime["high"] > limit:
         warnings.append(f"estimated runtime (up to {runtime['high']:.2f} h) may exceed the sbatch time limit ({limit:.2f} h)")
+        failure_risks.append(warnings[-1])
     if gpu_info.get("peak_mem_mb") and gpu_info["peak_mem_mb"] > 0.9 * gpu_info["mem_total_mb"]:
         warnings.append("GPU memory above 90% on the subset; full-size batches may run out of memory")
+        failure_risks.append(warnings[-1])
     budget = study["budget"]
     usd = _scale(gpu_hours, rates["usd_per_gpu_hour"])
     if budget.get("gpu_hours") and (gpu_hours["point"] or gpu_hours["high"]) > budget["gpu_hours"]:
         warnings.append(f"exceeds the study's GPU-hour budget ({budget['gpu_hours']})")
+        failure_risks.append(warnings[-1])
     if budget.get("usd") and (usd["point"] or usd["high"]) > budget["usd"]:
         warnings.append(f"exceeds the study's dollar budget (${budget['usd']})")
+        failure_risks.append(warnings[-1])
 
     return {
         "basis": basis,
@@ -196,6 +208,7 @@ def estimate(study: dict, script_path: str | None = None, sbatch_path: str | Non
         "rates": rates,
         "assumptions": assumptions,
         "warnings": warnings,
+        "failure_risks": failure_risks,
         "hints": hints,
         "sbatch": sb,
     }

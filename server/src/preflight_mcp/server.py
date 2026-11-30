@@ -144,9 +144,43 @@ def diagnose(script_path: str | None = None, sbatch_path: str | None = None, pro
             notes.append(hist["message"])
     sbatch = est.parse_sbatch(Path(sbatch_path).read_text()) if sbatch_path else None
     extra, missing = diag.local_imports(source, Path(script_path).resolve().parent) if source else ("", [])
-    result = diag.diagnose(profile, estimate, source, summary, sbatch, study.load(root), extra, missing)
+    result = diag.diagnose(profile, estimate, source, summary, sbatch, study.load(root), extra, missing, job_name)
     result["notes"] = notes
+    job = job_name or (sbatch or {}).get("job_name")
+    if summary and job and job in summary.get("by_name", {}):
+        result["previous_runs"] = {job: summary["by_name"][job]}
+    keys = [str(Path(p).resolve()) for p in (script_path, sbatch_path) if p]
+    if keys:  # the launch guard reads this: a launch passes only when the latest check shows no failure risks
+        store.save(root, "diagnoses", {"keys": keys, "estimate_id": estimate_id, "failure_risks":
+                                       [f["title"] for f in result["findings"] if f["risk"] == diag.FAILURE_RISK]})
     return result
+
+
+FEEDBACK = ("will_act", "helpful", "not_helpful", "wrong", "unsure")
+
+
+@mcp.tool()
+def record_feedback(project_dir: str, finding_id: str, verdict: str, note: str | None = None) -> dict:
+    """Record the researcher's verdict on one finding, in .preflight/feedback.jsonl.
+
+    verdict: will_act (they will apply it), helpful, not_helpful, wrong (a false alarm), unsure. Returns the totals so
+    far, which measure how often findings are acted on and how often they are wrong.
+    """
+    import json
+    import time
+
+    if verdict not in FEEDBACK:
+        return {"error": f"verdict must be one of {', '.join(FEEDBACK)}"}
+    root = store.find_root(Path(project_dir))
+    path = root / ".preflight" / "feedback.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a") as f:
+        f.write(json.dumps({"time": time.time(), "finding_id": finding_id, "verdict": verdict, "note": note}) + "\n")
+    totals: dict[str, int] = {}
+    for line in path.read_text().splitlines():
+        v = json.loads(line)["verdict"]
+        totals[v] = totals.get(v, 0) + 1
+    return {"path": str(path), "totals": totals}
 
 
 def main() -> None:

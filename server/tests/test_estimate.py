@@ -100,3 +100,21 @@ def test_range_contains_point_with_bursty_timestamps():
                                     throughput_p75=m["throughput_p75"]), gpus=1)
     rt = r["runtime_h"]
     assert rt["low"] <= rt["point"] <= rt["high"]
+
+
+def test_warmup_is_excluded_from_throughput():
+    from preflight_mcp.profile import summarize_markers
+    markers, t, items = [], 0.0, 0
+    for i in range(205):           # first 5 steps at 200 items/s (workers still starting), then 1000 items/s
+        t += 0.5 if i < 5 else 0.1
+        items += 100
+        markers.append((t, {"items": items}))
+    m = summarize_markers(markers)
+    assert 900 < m["throughput_items_per_s"] < 1100 and m["warmup_s"] > 0
+
+
+def test_range_has_a_minimum_spread():
+    s = study.load(__import__("pathlib").Path("/nonexistent"))
+    r = estimate(s, profile=profile(throughput_p25=999.0, throughput_p75=1001.0), gpus=1)
+    rt = r["runtime_h"]
+    assert rt["low"] <= 0.85 * rt["point"] + 1e-9 and rt["high"] >= 1.15 * rt["point"] - 1e-9
