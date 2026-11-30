@@ -37,3 +37,15 @@ def test_steady_state_window(tmp_path):
     r = run_profile(f"{sys.executable} {script}", str(tmp_path), 10, 30, MockAdapter(), 0.05)
     assert r["window"] == "steady_state" and r["time_to_first_step_s"] >= 1.0
     assert r["gpu"]["n_samples"] < r["wall_s"] / 0.05
+
+
+def test_job_runs_in_researchers_environment_not_the_servers(tmp_path, monkeypatch):
+    """The MCP server runs inside its own venv (uv run). Jobs must not inherit it: `python train.py` has to find the
+    researcher's packages, not the server's."""
+    import os
+    own_bin = os.path.join(sys.prefix, "bin")
+    monkeypatch.setenv("VIRTUAL_ENV", sys.prefix)
+    monkeypatch.setenv("PATH", f"{own_bin}{os.pathsep}/usr/bin{os.pathsep}/bin")
+    r = run_profile("echo PATH=$PATH; echo VENV=$VIRTUAL_ENV", str(tmp_path), 10, 10, MockAdapter(), 0.05)
+    out = "\n".join(r["stdout_tail"])
+    assert own_bin not in out and "VENV=\n" in out + "\n" and "/usr/bin" in out

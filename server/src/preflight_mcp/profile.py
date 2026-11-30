@@ -1,10 +1,12 @@
 import os
 import re
 import signal
+import sys
 import statistics
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 import psutil
 
@@ -120,9 +122,27 @@ def _pump(stream, sink: list, markers: list | None, start: float):
             markers.append((time.monotonic() - start, m))
 
 
+def job_env(extra: dict | None = None) -> dict:
+    """The environment a researcher's job runs in: the one Claude Code was started with, minus this server's own venv.
+
+    The MCP server is started with `uv run`, which activates the server's virtualenv and puts its bin/ first on PATH.
+    Passing that on would make `python train.py` use the server's interpreter, which lacks the researcher's
+    packages (numpy, torch, ...), so every profile of a real script would crash at import.
+    """
+    env = dict(os.environ)
+    own = env.get("VIRTUAL_ENV")
+    if own and Path(own).resolve() == Path(sys.prefix).resolve():
+        env.pop("VIRTUAL_ENV")
+        own_bins = {str(Path(own) / "bin"), str(Path(own) / "Scripts")}
+        env["PATH"] = os.pathsep.join(d for d in env.get("PATH", "").split(os.pathsep) if d not in own_bins)
+        env.pop("PYTHONHOME", None)
+    env.update(extra or {})
+    return env
+
+
 def run_profile(cmd: str, cwd: str, subset: int, max_seconds: float,
                 adapter: TelemetryAdapter, interval: float = 0.2) -> dict:
-    env = {**os.environ, "PREFLIGHT_SUBSET": str(subset), "PREFLIGHT_PROFILE": "1", "PYTHONUNBUFFERED": "1"}
+    env = job_env({"PREFLIGHT_SUBSET": str(subset), "PREFLIGHT_PROFILE": "1", "PYTHONUNBUFFERED": "1"})
     start = time.monotonic()
     proc = subprocess.Popen(cmd, shell=True, cwd=cwd, env=env, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
