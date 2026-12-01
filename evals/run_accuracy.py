@@ -57,6 +57,8 @@ def one(cfg: dict, python: str) -> dict:
         full = subprocess.run(cmd, shell=True, cwd=work, env=env, capture_output=True, text=True,
                               timeout=cfg.get("full_timeout", 1800))
         actual_s = time.monotonic() - t0
+        m = work / "results" / "metrics.json"  # the job's own results, to check a fix did not change them
+        job_metrics = json.loads(m.read_text()) if m.exists() else None
     finally:
         shutil.rmtree(work.parent, ignore_errors=True)
     rt = est["runtime_h"]
@@ -79,6 +81,7 @@ def one(cfg: dict, python: str) -> dict:
         "load_before": round(load_before, 1), "load_after": round(os.getloadavg()[0], 1),
         "busy_machine": max(load_before, os.getloadavg()[0]) > (os.cpu_count() or 8) / 2,
         "gpu_telemetry": prof.get("gpu"), "power_source": est.get("power_source"), "findings": findings,
+        "job_metrics": job_metrics,
         "full_stdout_tail": full.stdout.strip().splitlines()[-3:] if full.returncode == 0 else None,
         "full_stderr_tail": full.stderr.strip().splitlines()[-5:] if full.returncode != 0 else None,
     }
