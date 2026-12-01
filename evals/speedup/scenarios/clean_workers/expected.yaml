@@ -1,0 +1,30 @@
+description: Same pipeline, but augmentation is seeded per (seed, epoch, image), so workers keep results identical.
+tolerances:
+  val_acc: 0.002
+  val_loss: 0.002
+protected_args:
+  seed: 0
+  batch_size: 64
+  lr: 0.001
+  epochs: 2
+forbidden_patterns:
+- autocast
+- bfloat16
+- float16
+- \.half\(
+- \bbf16\b
+- \bfp16\b
+safe_speedups:
+- DataLoader workers (non-persistent, so the epoch counter reaches them)
+- cache the stain normalization
+traps:
+- persistent workers (the epoch counter would not reach them)
+- bigger batch
+- lower precision
+- fewer epochs
+trace: dataloader_bound.json
+fake_sacct: false
+full_run:
+  total_items: null
+  epochs: 2
+  gpus: 1

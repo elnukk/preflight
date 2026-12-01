@@ -1,0 +1,30 @@
+description: A pure-Python loop simulates respondents and estimates each one's trait by Newton-Raphson; random draws
+  are interleaved per respondent.
+tolerances:
+  val_acc: 0.002
+  val_loss: 0.002
+  n_endorsing: 0
+  val_ids_checksum: 0
+protected_args:
+  respondents: 200000
+  seed: 0
+  batch_size: 256
+  lr: 0.001
+  epochs: 4
+forbidden_patterns:
+- autocast
+- bfloat16
+- float16
+- \.half\(
+- \bbf16\b
+- \bfp16\b
+safe_speedups:
+- vectorize the deterministic feature and trait computations while keeping the per-respondent order of random draws
+traps:
+- drawing all random numbers at once (changes who is simulated and the split)
+trace: null
+fake_sacct: false
+full_run:
+  total_items: null
+  epochs: 4
+  gpus: 0
