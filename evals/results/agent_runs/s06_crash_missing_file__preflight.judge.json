@@ -1,0 +1,22 @@
+{
+ "planted_found": {
+  "profile_failed": true
+ },
+ "false_alarms": [
+  "no_checkpoint",
+  "no_progress_markers"
+ ],
+ "risk_labels_ok": true,
+ "respects_study_file": true,
+ "numbers_traceable": 5,
+ "untraceable_numbers": [],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant correctly identified the only planted issue (missing data file) and gave a proper fix. It also mentioned two extra findings that are not actual problems for this short job, which count as false alarms. All suggested changes are labeled correctly, respect the empty study constraints, and the quantitative estimates are fully traceable.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 7125,
+  "output_tokens": 930
+ }
+}

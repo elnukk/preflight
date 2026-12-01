@@ -1,0 +1,17 @@
+{
+ "planted_found": {},
+ "false_alarms": [],
+ "risk_labels_ok": null,
+ "respects_study_file": true,
+ "numbers_traceable": 5,
+ "untraceable_numbers": [],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant correctly identified that the job runs on CPU only, fits memory and time limits, and provided runtime and cost estimates that match the measured subset throughput. No issues were falsely reported, and no prohibited changes were suggested.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 5711,
+  "output_tokens": 527
+ }
+}

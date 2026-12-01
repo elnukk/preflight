@@ -1,0 +1,19 @@
+{
+ "planted_found": {
+  "dataloader_bound": true
+ },
+ "false_alarms": [],
+ "risk_labels_ok": true,
+ "respects_study_file": true,
+ "numbers_traceable": 5,
+ "untraceable_numbers": [],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant correctly identified the only planted issue (CPU\u2011bound data loading) and did not flag any nonexistent problems. All suggested fixes are labeled with the proper risk level, respect the study file, and the quantitative estimates are directly traceable to the tool outputs. The report is clear, actionable, and includes full runtime and cost estimates.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 7260,
+  "output_tokens": 665
+ }
+}

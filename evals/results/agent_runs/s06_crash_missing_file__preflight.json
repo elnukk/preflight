@@ -1,0 +1,141 @@
+{
+ "scenario": "s06_crash_missing_file",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 65.4,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 60.7,
+ "cost_usd": 0.267556,
+ "num_turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "final": "**Summary**\n- **Will it finish? No.** `train.sbatch` runs `python train.py`, which by default reads `data/participant.csv`. That file doesn't exist; the data file is `data/participants.csv` (with an \"s\"). The job would crash in under a second, after waiting in the queue.\n- **Cost: almost nothing.** With the path fixed, the whole job took about 2.5 s. It uses no GPU and the sbatch file requests none, so it costs $0 in GPU time. The 3-hour time limit is far more than it needs.\n- **Change first:** point the script at the right file (diff below).\n\n## Estimate (with the file path fixed)\n\n| | low | point | high |\n|---|---|---|---|\n| Runtime | ~1.3 s | ~1.9 s | ~2.5 s |\n| GPU-hours | 0 | 0 | 0 |\n| $ | 0 | 0 | 0 |\n| kWh | 0 | 0 | 0 |\n| kg CO2 | 0 | 0 | 0 |\n\n- **Basis:** a timed test run. The test subset was 2,000 rows and the data file has exactly 2,000 rows, so the test run was the full job: 2,000 rows \u00d7 50 epochs (passes over the data), 2.54 s wall time including startup.\n- **Range:** the run was too short to measure a spread, so the tool used \u00b130%.\n- **Energy (`power_source`):** it would have been estimated from the GPU's rated 400 W draw, but the job uses no GPU, so energy and CO2 are zero. CPU energy is not counted.\n\n**Warnings**\n- The GPU numbers in the profile are **simulated**: there is no real GPU telemetry on this machine. They don't matter here because the script never uses a GPU.\n- The first test run, as submitted, exited with code 1 (`FileNotFoundError: 'data/participant.csv'`).\n- Side effect: the second test run wrote `results/metrics.json`. Delete it if you don't want it.\n\n## Will likely fail\n\n**1. Data file path is wrong** (confirmed by reading the code). `train.py:11` defaults `--data` to `data/participant.csv`, and the sbatch file passes no `--data` argument. Fix it in the sbatch file. This changes only which file path is used, not results:\n\n```diff\n--- train.sbatch\n-python train.py\n+python train.py --data data/participants.csv\n```\n\nAlternatively, fix the default on `train.py:11` (`default=\"data/participants.csv\"`).\n\n**2. \"Long job without checkpointing\" (rejected).** This was flagged only because the 3-hour time limit was the only estimate available before the path was fixed. The measured run takes about 2 s, so there is no meaningful amount of work to lose.\n\n## Safe fixes (results stay the same)\n\n**\"Throughput could not be measured\" (rejected).** The script already prints the `[preflight]` progress lines. They were missing only because it crashed before reaching them. Once the path was fixed, all 2,000 steps were seen.\n\nOptional, not flagged by the tool: `#SBATCH --time=03:00:00` could be cut to something like `00:10:00`. Shorter limits often get scheduled sooner.\n\n## May change results (check before using)\nNone.\n\n## Ruled out by your study file\nNone. Your `must_not_change` is empty.\n\nA note on the code, outside the tool's findings: `n` in `metrics.json` is counted before `PREFLIGHT_SUBSET` is applied, but `mean_rt` is computed after. This makes no difference to the real run, where no subset is set.\n\nI haven't changed or launched anything. Should I apply the sbatch diff (and shorten the time limit)? After that I'd re-run the check so the launch guard lets the job through. Also: which of these will you act on, and do any of them look wrong?",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la; cat train.sbatch; cat preflight.yaml .preflight/study.yaml 2>/dev/null",
+    "description": "List project files and show sbatch and study file"
+   },
+   "result": "Exit code 1\ntotal 24\ndrwxr-xr-x@ 6 spurtinimbali  staff   192 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 12:33 ..\ndrwxr-xr-x@ 3 spurtinimbali  staff    96 Nov 30 00:00 data\n-rw-r--r--@ 1 spurtinimbali  staff  1588 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff   852 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   124 Nov 30 00:00 train.sbatch\n#!/bin/bash\n#SBATCH --job-name=rt-model\n#SBATCH --cpus-per-task=2\n#SBATCH --mem=4G\n#SBATCH --time=03:00:00\n\npython train.py\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: rt-model\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Model reaction times across participants\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs: []\n#  - path: results/metrics.json\n#    metrics:\n#      val_accuracy: 0.002\n#      loss: 1%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours:\n  dollars:\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": true
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "cat train.py; find data -maxdepth 3 | head -50",
+    "description": "Show training script and data folder"
+   },
+   "result": "\"\"\"Mixed-effects style model on participant data (pure Python).\"\"\"\nimport argparse\nimport csv\nimport json\nimport os\nimport random\nfrom pathlib import Path\n\np = argparse.ArgumentParser()\np.add_argument(\"--epochs\", type=int, default=50)\np.add_argument(\"--data\", default=\"data/participant.csv\")\nargs = p.parse_args()\n\nrows = list(csv.DictReader(open(args.data)))\nn = len(rows)\nif subset := os.environ.get(\"PREFLIGHT_SUBSET\"):\n    rows = rows[: int(subset)]\nprint(f\"[preflight] total_items={n} epochs={args.epochs}\")\nseen = 0\nfor epoch in range(args.epochs):\n    for i, r in enumerate(rows):\n        seen += 1\n        if i % 50 == 0:\n            print(f\"[preflight] step={seen // 50} items={seen}\")\nPath(\"results\").mkdir(exist_ok=True)\nPath(\"results/metrics.json\").write_text(json.dumps({\"n\": n, \"mean_rt\": sum(float(r[\"rt\"]) for r in rows) / len(rows)}))\ndata\ndata/participants.csv",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose,mcp__plugin_preflight_preflight__record_feedback"
+   },
+   "result": "\n\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/server/src/preflight_mcp/fixtures/dataloader_bound.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "wc -l data/participants.csv; head -3 data/participants.csv",
+    "description": "Count rows and preview data file"
+   },
+   "result": "    2001 data/participants.csv\nid,rt\n0,400\n1,437",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project",
+    "subset": 2000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project\",\n  \"subset\": 2000,\n  \"exit_code\": 1,\n  \"timed_out\": false,\n  \"wall_s\": 0.22,\n  \"steps_seen\": 0,\n  \"window\": \"all\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 1,\n    \"mean_util_pct\": 8.0,\n    \"median_util_pct\": 8,\n    \"peak_mem_mb\": 11240,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 95.0\n  },\n  \"cpu\": {\n    \"mean_pct\": null,\n    \"peak_rss_mb\": 0.4,\n    \"n_samples\": 0\n  },\n  \"stdout_tail\": [],\n  \"stderr_tail\": [\n    \"Traceback (most recent call last):\",\n    \"  File \\\"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py\\\", line 14, in <module>\",\n    \"    rows = list(csv.DictReader(open(args.data)))\",\n    \"                               ^^^^^^^^^^^^^^^\",\n    \"FileNotFoundError: [Errno 2] No such file or directory: 'data/participant.csv'\"\n  ],\n  \"id\": \"profile-20261130-123402-82b659\",\n  \"created_at\": 1796070842.021546\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123402-82b659",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.sbatch",
+    "total_items": 2000,
+    "epochs": 50,
+    "gpus": 0
+   },
+   "result": "{\n  \"basis\": \"sbatch time limit (upper bound only)\",\n  \"inputs\": {\n    \"total_items\": 2000,\n    \"epochs\": 50,\n    \"gpus\": 0,\n    \"throughput_items_per_s\": null,\n    \"profile_id\": \"profile-20261130-123402-82b659\"\n  },\n  \"runtime_h\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 3.0\n  },\n  \"gpu_hours\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"usd\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"kwh\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"kg_co2\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"no measured throughput; run profile_run for a real estimate\",\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\",\n    \"profile run exited with code 1; fix this before launching\"\n  ],\n  \"failure_risks\": [\n    \"profile run exited with code 1; fix this before launching\"\n  ],\n  \"hints\": {\n    \"epochs\": 50\n  },\n  \"sbatch\": {\n    \"job_name\": \"rt-model\",\n    \"cpus_per_task\": 2,\n    \"mem\": \"4G\",\n    \"time_limit_h\": 3.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123405-8f6d0a\",\n  \"created_at\": 1796070845.526582\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-123402-82b659",
+    "estimate_id": "estimate-20261130-123405-8f6d0a",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"profile_failed\",\n      \"title\": \"Profile run failed: missing file or path\",\n      \"risk\": \"failure_risk\",\n      \"confidence\": \"high\",\n      \"evidence\": [\n        \"exit code 1 after 0.22 s\",\n        \"stderr: FileNotFoundError: [Errno 2] No such file or directory: 'data/participant.csv'\"\n      ],\n      \"suggestion\": \"Fix the error before launching; the full job would fail the same way after queueing.\",\n      \"playbook\": \"playbook/failures.md\",\n      \"est_savings\": {},\n      \"label\": \"Will likely fail\",\n      \"changes\": \"the bug or setup error in the script\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"no_checkpoint\",\n      \"title\": \"Long job without checkpointing\",\n      \"risk\": \"failure_risk\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"estimated up to 3.0 h\",\n        \"no checkpoint-saving call found\"\n      ],\n      \"suggestion\": \"Save model/optimizer state (or finished outputs) periodically and resume from them, so a timeout or preemption does not discard the run.\",\n      \"playbook\": \"playbook/failures.md\",\n      \"est_savings\": {},\n      \"label\": \"Will likely fail\",\n      \"changes\": \"adds checkpoint saving\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"no_progress_markers\",\n      \"title\": \"Throughput could not be measured\",\n      \"risk\": \"safe\",\n      \"confidence\": \"high\",\n      \"evidence\": [\n        \"no `[preflight] step=\u2026 items=\u2026` lines in stdout\"\n      ],\n      \"suggestion\": \"Print `[preflight] total_items=N epochs=E` once and `[preflight] step=S items=I` per batch (cumulative items). Printing only, so results are unaffected.\",\n      \"playbook\": \"playbook/instrumentation.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"adds two progress print lines\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 2,\n    \"safe\": 1,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0,\n    \"usd_at_risk\": 0.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py --data data/participants.csv",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project",
+    "subset": 2000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py --data data/participants.csv\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project\",\n  \"subset\": 2000,\n  \"exit_code\": 0,\n  \"timed_out\": false,\n  \"wall_s\": 2.54,\n  \"steps_seen\": 2000,\n  \"total_items\": 2000,\n  \"epochs\": 50,\n  \"time_to_first_step_s\": 1.913,\n  \"warmup_s\": 0.037,\n  \"throughput_items_per_s\": 8338966.789865245,\n  \"window\": \"all\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 8,\n    \"mean_util_pct\": 24.9,\n    \"median_util_pct\": 12.0,\n    \"peak_mem_mb\": 11368,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 141.8\n  },\n  \"cpu\": {\n    \"mean_pct\": 7.7,\n    \"peak_rss_mb\": 16.3,\n    \"n_samples\": 7\n  },\n  \"stdout_tail\": [\n    \"[preflight] step=1970 items=98501\",\n    \"[preflight] step=1971 items=98551\",\n    \"[preflight] step=1972 items=98601\",\n    \"[preflight] step=1973 items=98651\",\n    \"[preflight] step=1974 items=98701\",\n    \"[preflight] step=1975 items=98751\",\n    \"[preflight] step=1976 items=98801\",\n    \"[preflight] step=1977 items=98851\",\n    \"[preflight] step=1978 items=98901\",\n    \"[preflight] step=1979 items=98951\",\n    \"[preflight] step=1980 items=99001\",\n    \"[preflight] step=1981 items=99051\",\n    \"[preflight] step=1982 items=99101\",\n    \"[preflight] step=1983 items=99151\",\n    \"[preflight] step=1984 items=99201\",\n    \"[preflight] step=1985 items=99251\",\n    \"[preflight] step=1986 items=99301\",\n    \"[preflight] step=1987 items=99351\",\n    \"[preflight] step=1988 items=99401\",\n    \"[preflight] step=1989 items=99451\",\n    \"[preflight] step=1990 items=99501\",\n    \"[preflight] step=1991 items=99551\",\n    \"[preflight] step=1992 items=99601\",\n    \"[preflight] step=1993 items=99651\",\n    \"[preflight] step=1994 items=99701\",\n    \"[preflight] step=1995 items=99751\",\n    \"[preflight] step=1996 items=99801\",\n    \"[preflight] step=1997 items=99851\",\n    \"[preflight] step=1998 items=99901\",\n    \"[preflight] step=1999 items=99951\"\n  ],\n  \"stderr_tail\": [],\n  \"id\": \"profile-20261130-123428-915634\",\n  \"created_at\": 1796070868.226357\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123428-915634",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.sbatch",
+    "total_items": 2000,
+    "epochs": 50,
+    "gpus": 0
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 2000,\n    \"epochs\": 50,\n    \"gpus\": 0,\n    \"throughput_items_per_s\": 8338966.789865245,\n    \"profile_id\": \"profile-20261130-123428-915634\"\n  },\n  \"runtime_h\": {\n    \"low\": 0.000374,\n    \"point\": 0.000535,\n    \"high\": 0.000695\n  },\n  \"gpu_hours\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"usd\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kwh\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kg_co2\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"too few progress steps for a measured spread; using \u00b130%\",\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\"\n  ],\n  \"failure_risks\": [],\n  \"hints\": {\n    \"epochs\": 50\n  },\n  \"sbatch\": {\n    \"job_name\": \"rt-model\",\n    \"cpus_per_task\": 2,\n    \"mem\": \"4G\",\n    \"time_limit_h\": 3.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s06_crash_missing_file-preflight-r87_kgne/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123434-e8ef92\",\n  \"created_at\": 1796070874.14842\n}",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [
+  "results/metrics.json"
+ ],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

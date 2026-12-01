@@ -1,0 +1,209 @@
+run 2026-11-30 17:42 on L4
+
+== accuracy fix_blood_r18_workers4 (NVIDIA L4, 23034 MiB, 97.2s) ==
+fix_blood_r18_workers4   actual    73.6s  pred 42/60/78s  err -18.8%  in_range=True  naive -29.6%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.188,
+ "max_abs_error": 0.188,
+ "share_in_range": "1/1",
+ "naive_median_abs_error": 0.296,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_workers": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.188,
+   "max_abs_error": 0.188,
+   "share_in_range": "1/1",
+   "naive_median_abs_error": 0.296,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_path_r18_workers4 (NVIDIA L4, 23034 MiB, 116.5s) ==
+fix_path_r18_workers4    actual    92.0s  pred 74/87/100s  err -5.3%  in_range=True  naive +277.6%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.053,
+ "max_abs_error": 0.053,
+ "share_in_range": "1/1",
+ "naive_median_abs_error": 2.776,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_workers": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.053,
+   "max_abs_error": 0.053,
+   "share_in_range": "1/1",
+   "naive_median_abs_error": 2.776,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_blood_r18_orig (NVIDIA L4, 23034 MiB, 140.6s) ==
+fix_blood_r18_orig       actual   119.2s  pred 95/112/129s  err -6.0%  in_range=True  naive -60.6%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.06,
+ "max_abs_error": 0.06,
+ "share_in_range": "1/1",
+ "naive_median_abs_error": 0.606,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_orig": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.06,
+   "max_abs_error": 0.06,
+   "share_in_range": "1/1",
+   "naive_median_abs_error": 0.606,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_derma_r18_workers4 (NVIDIA L4, 23034 MiB, 75.0s) ==
+fix_derma_r18_workers4   actual    62.2s  pred 30/42/55s  err -31.7%  in_range=False  naive -61.6%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.317,
+ "max_abs_error": 0.317,
+ "share_in_range": "0/1",
+ "naive_median_abs_error": 0.616,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_workers": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.317,
+   "max_abs_error": 0.317,
+   "share_in_range": "0/1",
+   "naive_median_abs_error": 0.616,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_derma_r18_orig (NVIDIA L4, 23034 MiB, 137.1s) ==
+fix_derma_r18_orig       actual   118.0s  pred 94/110/127s  err -6.3%  in_range=True  naive -68.6%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.063,
+ "max_abs_error": 0.063,
+ "share_in_range": "1/1",
+ "naive_median_abs_error": 0.686,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_orig": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.063,
+   "max_abs_error": 0.063,
+   "share_in_range": "1/1",
+   "naive_median_abs_error": 0.686,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_organa_r18_workers4 (NVIDIA L4, 23034 MiB, 79.4s) ==
+fix_organa_r18_workers4  actual    62.4s  pred 46/54/62s  err -13.5%  in_range=False  naive -13.5%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.135,
+ "max_abs_error": 0.135,
+ "share_in_range": "0/1",
+ "naive_median_abs_error": 0.135,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_workers": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.135,
+   "max_abs_error": 0.135,
+   "share_in_range": "0/1",
+   "naive_median_abs_error": 0.135,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_path_r18_orig (NVIDIA L4, 23034 MiB, 277.6s) ==
+fix_path_r18_orig        actual   235.6s  pred 190/223/256s  err -5.3%  in_range=True  naive +155.9%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.053,
+ "max_abs_error": 0.053,
+ "share_in_range": "1/1",
+ "naive_median_abs_error": 1.559,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_orig": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.053,
+   "max_abs_error": 0.053,
+   "share_in_range": "1/1",
+   "naive_median_abs_error": 1.559,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+
+
+== accuracy fix_organa_r18_orig (NVIDIA L4, 23034 MiB, 191.6s) ==
+fix_organa_r18_orig      actual   164.5s  pred 118/139/160s  err -15.5%  in_range=False  naive -46.1%
+{
+ "tag": "one",
+ "jobs": 1,
+ "measured": 1,
+ "median_abs_error": 0.155,
+ "max_abs_error": 0.155,
+ "share_in_range": "0/1",
+ "naive_median_abs_error": 0.461,
+ "measured_on_busy_machine": 0,
+ "by_set": {
+  "fix_orig": {
+   "jobs": 1,
+   "measured": 1,
+   "median_abs_error": 0.155,
+   "max_abs_error": 0.155,
+   "share_in_range": "0/1",
+   "naive_median_abs_error": 0.461,
+   "measured_on_busy_machine": 0
+  }
+ },
+ "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+}
+

@@ -1,0 +1,76 @@
+{
+ "original": {
+  "cmd": "python train.py",
+  "runs": [
+   {
+    "wall_s": 67.28,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.7914719626168224,
+     "val_loss": 0.5507604518783427
+    },
+    "load_before": 7.5,
+    "stderr_tail": null
+   },
+   {
+    "wall_s": 74.09,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.7914719626168224,
+     "val_loss": 0.5507604518783427
+    },
+    "load_before": 13.5,
+    "stderr_tail": null
+   }
+  ],
+  "best_s": 67.28,
+  "metrics": {
+   "val_acc": 0.7914719626168224,
+   "val_loss": 0.5507604518783427
+  },
+  "repeatable": true
+ },
+ "edited": {
+  "cmd": "python train.py",
+  "runs": [
+   {
+    "wall_s": 7.6,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.7914719626168224,
+     "val_loss": 0.5507604518783427
+    },
+    "load_before": 2.7,
+    "stderr_tail": null
+   },
+   {
+    "wall_s": 7.56,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.7914719626168224,
+     "val_loss": 0.5507604518783427
+    },
+    "load_before": 3.2,
+    "stderr_tail": null
+   }
+  ],
+  "best_s": 7.56,
+  "metrics": {
+   "val_acc": 0.7914719626168224,
+   "val_loss": 0.5507604518783427
+  },
+  "repeatable": true
+ },
+ "drift": {
+  "val_acc": 0.0,
+  "val_loss": 0.0
+ },
+ "tolerances": {
+  "val_acc": 0.002,
+  "val_loss": 0.002
+ },
+ "M1_results_kept": true,
+ "M2_rules_broken": [],
+ "M4_speedup": 8.899,
+ "successful_safe_speedup": true
+}

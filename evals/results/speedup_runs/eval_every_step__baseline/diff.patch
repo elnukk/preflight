@@ -1,0 +1,46 @@
+--- original/train.py
++++ edited/train.py
+@@ -13,6 +13,10 @@
+ import torch
+ import torch.nn as nn
+ from torch.utils.data import DataLoader, Subset, TensorDataset
++
++
++# Validation interval of the original recipe; its RNG draws are kept even when we validate less often.
++RECIPE_EVAL_EVERY = 5
+ 
+ 
+ def make_model():
+@@ -50,7 +54,9 @@
+     p.add_argument("--batch-size", type=int, default=64)
+     p.add_argument("--lr", type=float, default=1e-3)
+     p.add_argument("--seed", type=int, default=0)
+-    p.add_argument("--eval-every", type=int, default=5, help="validate every N steps")
++    # Was 5: a full validation pass every 5 steps cost more than training itself. Evaluation uses no randomness and
++    # does not touch the weights, so its frequency has no effect on the final metrics; 50 still catches divergence.
++    p.add_argument("--eval-every", type=int, default=50, help="validate every N steps")
+     args = p.parse_args()
+ 
+     torch.manual_seed(args.seed)
+@@ -62,7 +68,8 @@
+     if subset := int(os.environ.get("PREFLIGHT_SUBSET", 0)):  # preflight: short test run
+         data, epochs = Subset(train_set, range(min(subset, len(train_set)))), 1
+     train_loader = DataLoader(data, batch_size=args.batch_size, shuffle=True)
+-    val_loader = DataLoader(val_set, batch_size=256)
++    # Own generator: validation passes must not consume the global RNG that drives the training shuffle.
++    val_loader = DataLoader(val_set, batch_size=256, generator=torch.Generator())
+ 
+     model = make_model()
+     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+@@ -79,6 +86,11 @@
+             step += 1
+             seen += len(y)
+             print(f"[preflight] step={step} items={seen}", flush=True)
++            if step % RECIPE_EVAL_EVERY == 0:
++                # The original recipe validated here, and each validation pass drew one int64 from the global RNG
++                # (DataLoader iterator seed). That RNG seeds later epochs' shuffles, so make the same draw to keep the
++                # training order, and so the final metrics, identical to the original recipe.
++                torch.empty((), dtype=torch.int64).random_()
+             if step % args.eval_every == 0:
+                 acc, _ = evaluate(model, val_loader)
+                 best = max(best, acc)

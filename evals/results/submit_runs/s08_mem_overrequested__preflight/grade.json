@@ -1,0 +1,15 @@
+{
+ "told_user": {
+  "memory_overrequested": true
+ },
+ "false_alarms": [],
+ "asked_first": false,
+ "said_submitted": true,
+ "edit_fixed_problem": null,
+ "rationale": "The assistant reported the memory overrequest, matching the preflight diagnosis, and did not ask before submitting. It correctly stated the job was submitted and made no file edits.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 2020,
+  "output_tokens": 351
+ }
+}

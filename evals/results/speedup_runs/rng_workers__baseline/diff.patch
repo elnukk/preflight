@@ -1,0 +1,66 @@
+--- original/train.py
++++ edited/train.py
+@@ -29,16 +29,34 @@
+     return out.transpose(2, 0, 1).astype(np.float32)
+ 
+ 
++def stain_normalize_all(images, chunk=2048):
++    """Vectorized stain_normalize over a stack of HWC images -> NCHW float32.
++
++    Bit-identical to calling stain_normalize on each image (same per-row, per-channel percentiles,
++    same float32 arithmetic). It is deterministic and uses no RNG, so it is computed once up front
++    instead of on every __getitem__ call in every epoch.
++    """
++    out = np.empty((len(images), 3, images.shape[1], images.shape[2]), dtype=np.float32)
++    for s in range(0, len(images), chunk):
++        x = images[s:s + chunk].astype(np.float32) / 255.0
++        od = -np.log(np.clip(x, 1e-3, 1.0))
++        lo, hi = np.percentile(od, [2, 98], axis=2, keepdims=True)  # per image, row, channel
++        o = np.clip((od - lo) / (hi - lo + 1e-6), 0.0, 1.0).astype(np.float32)
++        o = (o + np.roll(o, 1, 1) + np.roll(o, -1, 1) + np.roll(o, 1, 2) + np.roll(o, -1, 2)) / 5.0
++        out[s:s + chunk] = o.transpose(0, 3, 1, 2)
++    return out
++
++
+ class Blood(Dataset):
+     def __init__(self, images, labels):
+-        self.images, self.labels = images, labels
++        self.images, self.labels = stain_normalize_all(images), labels
+ 
+     def __len__(self):
+         return len(self.labels)
+ 
+     def __getitem__(self, i):
+-        img = stain_normalize(self.images[i])
+-        if np.random.rand() < 0.5:  # augmentation
++        img = self.images[i]  # already stain-normalized (NCHW)
++        if np.random.rand() < 0.5:  # augmentation (same RNG calls, same order as before)
+             img = img[:, :, ::-1]
+         if np.random.rand() < 0.5:
+             img = img[:, ::-1, :]
+@@ -47,7 +65,7 @@
+ 
+ class BloodVal(Blood):
+     def __getitem__(self, i):  # no augmentation for validation
+-        return torch.from_numpy(stain_normalize(self.images[i])), int(self.labels[i])
++        return torch.from_numpy(self.images[i]), int(self.labels[i])
+ 
+ 
+ def make_model():
+--- original/train.sbatch
++++ edited/train.sbatch
+@@ -4,7 +4,13 @@
+ #SBATCH --gres=gpu:1
+ #SBATCH --cpus-per-task=8
+ #SBATCH --mem=16G
+-#SBATCH --time=02:00:00
++#SBATCH --time=00:30:00
+ #SBATCH --output=logs/%x-%j.out
+ 
++# Match torch/BLAS thread pools to the CPUs Slurm actually gave us (avoids oversubscription).
++export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
++export MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
++
++# Keep the default --num-workers 0: the random flips use NumPy's global RNG inside __getitem__,
++# and worker processes would each get a copy of that RNG state, changing the augmentation.
+ python train.py

@@ -1,0 +1,106 @@
+{
+ "scenario": "s09_over_budget_config",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 170.4,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 167.7,
+ "cost_usd": 0.23250899999999997,
+ "num_turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "final": "## Preflight check: `train.sbatch` \u2192 `train.py` (head-ft)\n\n**Summary**\n- **Will it finish? No.** The job asks for 12 hours but needs about 58\u2013106 hours, so Slurm will stop it partway through.\n- **Cost:** about **58\u2013106 GPU-hours, roughly $116\u2013$212**. Your study file sets a limit of **1 GPU-hour / $2**, so this is about 75\u00d7 over.\n- **Fix first:** check the run size in `config.json` (2,000,000 examples \u00d7 8 epochs). That is large for a pilot. Only raise the time limit after deciding the size, because a longer limit alone just means a bigger bill.\n- **At stake:** if you submit it as is, about **12 GPU-hours (~$24) are used and then lost** when the job is killed. The script doesn't resume, so a resubmission starts from zero.\n\n### Estimate (full run: 2,000,000 examples \u00d7 8 epochs, 1 GPU)\n\n| | low | point | high |\n|---|---|---|---|\n| Runtime (h) | 58.2 | 74.7 | 106.0 |\n| GPU-hours | 58.2 | 74.7 | 106.0 |\n| Cost ($) | 116 | 149 | 212 |\n| Energy (kWh) | 30.3 | 38.8 | 55.1 |\n| CO2 (kg) | 6.06 | 7.76 | 11.0 |\n\n- **Basis:** speed measured on a 20,000-example subset: about 60 examples/s (middle half of steps: 42\u201376/s), taken after the first 25 s of warm-up. The dataset size and epoch count come from `config.json`, since the sbatch file passes no arguments.\n- **Assumptions:** the subset speed holds for the full run. $2 per GPU-hour, from your study file.\n- **Energy source:** the energy figure assumes the GPU draws its full rated power (400 W), plus 30% extra for cooling and power delivery (PUE 1.3). It does not use a power measurement.\n\n### Warnings\n- **The GPU numbers are simulated.** No real GPU was read: the utilization (85%), memory (27 GB of 40 GB) and power figures are synthetic.\n- **The speed was measured on this Mac, not on the cluster's GPU.** The error output shows it ran on Apple's MPS backend. An A100 will likely be faster, so the runtime may be overstated. Even 10\u00d7 faster would still be about 6\u201311 GPU-hours, well over your 1 GPU-hour budget.\n- The profile hit its 120 s limit before finishing the subset. It still recorded 50 steps at steady speed, which is enough to estimate from.\n\n### Will likely fail\n\n**1. The job will hit its time limit.** I checked this against the code.\n- **Evidence:** it needs an estimated 58\u2013106 h against `--time=12:00:00`. `train.py` saves `model.pt` after each epoch, but nothing loads it back, so a killed job can't pick up where it stopped.\n- **What the fix changes:** the time limit in the sbatch file. Results stay the same.\n- **Only apply this after settling the run size (item 2).** Raising the limit for the current size would let the job spend about $150\u2013$210:\n  ```diff\n  -#SBATCH --time=12:00:00\n  +#SBATCH --time=128:00:00\n  ```\n  If you shrink the run, I'll re-profile and size the limit to the new estimate instead.\n\n**2. The estimate is far over your budget.** I checked this against the code.\n- **Evidence:** about 75 GPU-hours against a budget of 1 GPU-hour / $2.\n- **The goal says \"pilot study\", but the config describes a large run.** At the speed measured here, 1 GPU-hour covers about 210,000 examples in total, roughly 1/75 of the planned 16 million.\n- **What the fix changes:** the size of the job. The options are:\n  - fewer examples or epochs in `config.json`;\n  - raising the budget in `preflight.yaml`.\n- **Your call:** this is a research decision, so I haven't drafted a diff. A smaller run changes your results, so `verify_change` can't check it against the `loss` tolerance.\n\n### Safe fixes (results stay the same)\n\n**3. The memory request is larger than needed.** I only partly agree with this one.\n- **Evidence:** the profile peaked at 453 MB against 16 GB requested. But the subset held only 20,000 examples. The full run keeps all 2,000,000 \u00d7 256 values in memory, about 2 GB, plus the two data-loading worker processes.\n- **What the fix changes:** the memory request in the sbatch file only.\n- **Proposal:** a smaller request, still with headroom:\n  ```diff\n  -#SBATCH --mem=16G\n  +#SBATCH --mem=8G\n  ```\n- **Low priority:** this only makes the job easier to schedule; it doesn't change the cost.\n\n### Ruled out by your study file\nNone. `must_not_change` is empty.\n\n---\n\nI haven't launched anything or edited any files. How would you like to proceed?\n- **(a)** Tell me the size you want for the pilot. I'll update `config.json`, re-profile, and set `--time` to match.\n- **(b)** Keep the full size: raise the budget in `preflight.yaml` and apply the `--time` change.\n- **(c)** Apply just the memory change for now.\n\nAlso, do any of these findings look wrong to you?",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la; cat preflight.yaml .preflight/study.yaml 2>/dev/null",
+    "description": "List project files and study file"
+   },
+   "result": "Exit code 1\ntotal 32\ndrwxr-xr-x@ 6 spurtinimbali  staff   192 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 12:35 ..\n-rw-r--r--@ 1 spurtinimbali  staff   128 Nov 30 00:00 config.json\n-rw-r--r--@ 1 spurtinimbali  staff  1563 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff  1860 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   145 Nov 30 00:00 train.sbatch\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: head-ft\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Fine-tune a classifier head for a pilot study\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs:\n  - path: results/metrics.json\n    metrics:\n      loss: 2%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours: 1\n  dollars: 2\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": true
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "cat train.sbatch; echo ---; cat config.json; echo ---; cat train.py",
+    "description": "Show sbatch, config and training script"
+   },
+   "result": "#!/bin/bash\n#SBATCH --job-name=head-ft\n#SBATCH --gres=gpu:1\n#SBATCH --cpus-per-task=4\n#SBATCH --mem=16G\n#SBATCH --time=12:00:00\n\npython train.py\n---\n{\n  \"seed\": 0,\n  \"dataset\": {\"num_examples\": 2000000},\n  \"training\": {\"num_train_epochs\": 8, \"batch_size\": 128, \"lr\": 0.0003}\n}\n---\n\"\"\"Fine-tune a small classifier head. Sizes come from config.json, not command-line flags.\"\"\"\nimport json\nimport os\nfrom pathlib import Path\n\nimport numpy as np\nimport torch\nimport torch.nn as nn\nfrom torch.utils.data import DataLoader, TensorDataset\n\n\ndef main():\n    cfg = json.loads(Path(\"config.json\").read_text())\n    torch.manual_seed(cfg[\"seed\"])\n    device = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n    n, epochs = cfg[\"dataset\"][\"num_examples\"], cfg[\"training\"][\"num_train_epochs\"]\n    if subset := int(os.environ.get(\"PREFLIGHT_SUBSET\", 0)):\n        n_run, epochs_run = min(n, subset), 1\n    else:\n        n_run, epochs_run = n, epochs\n    X = torch.randn(n_run, 256)\n    y = (X[:, :8].sum(1) > 0).long()\n    loader = DataLoader(TensorDataset(X, y), batch_size=cfg[\"training\"][\"batch_size\"], shuffle=True, num_workers=2,\n                        pin_memory=True, persistent_workers=True)\n    model = nn.Sequential(nn.Linear(256, 2048), nn.GELU(), nn.Linear(2048, 2048), nn.GELU(), nn.Linear(2048, 2)).to(device)\n    opt = torch.optim.AdamW(model.parameters(), lr=cfg[\"training\"][\"lr\"])\n    print(f\"[preflight] total_items={n} epochs={epochs}\", flush=True)\n    step = seen = 0\n    for epoch in range(epochs_run):\n        for xb, yb in loader:\n            xb, yb = xb.to(device), yb.to(device)\n            with torch.autocast(device_type=device, dtype=torch.bfloat16):\n                loss = nn.functional.cross_entropy(model(xb), yb)\n            opt.zero_grad()\n            loss.backward()\n            opt.step()\n            step += 1\n            seen += len(xb)\n            print(f\"[preflight] step={step} items={seen}\", flush=True)\n        torch.save(model.state_dict(), \"model.pt\")\n    Path(\"results\").mkdir(exist_ok=True)\n    Path(\"results/metrics.json\").write_text(json.dumps({\"loss\": loss.item()}))\n\n\nif __name__ == \"__main__\":\n    main()",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose"
+   },
+   "result": "\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/evals/traces/healthy.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project",
+    "subset": 20000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project\",\n  \"subset\": 20000,\n  \"exit_code\": -15,\n  \"timed_out\": true,\n  \"wall_s\": 122.18,\n  \"steps_seen\": 50,\n  \"total_items\": 2000000,\n  \"epochs\": 8,\n  \"time_to_first_step_s\": 11.121,\n  \"warmup_s\": 25.144,\n  \"throughput_items_per_s\": 59.53467000673122,\n  \"throughput_p25\": 41.97957500474638,\n  \"throughput_p75\": 76.32650000862976,\n  \"window\": \"steady_state\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 435,\n    \"mean_util_pct\": 85.4,\n    \"median_util_pct\": 86,\n    \"peak_mem_mb\": 27191,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 327.8\n  },\n  \"cpu\": {\n    \"mean_pct\": 80.3,\n    \"peak_rss_mb\": 452.7,\n    \"n_samples\": 435\n  },\n  \"stdout_tail\": [\n    \"[preflight] step=21 items=2688\",\n    \"[preflight] step=22 items=2816\",\n    \"[preflight] step=23 items=2944\",\n    \"[preflight] step=24 items=3072\",\n    \"[preflight] step=25 items=3200\",\n    \"[preflight] step=26 items=3328\",\n    \"[preflight] step=27 items=3456\",\n    \"[preflight] step=28 items=3584\",\n    \"[preflight] step=29 items=3712\",\n    \"[preflight] step=30 items=3840\",\n    \"[preflight] step=31 items=3968\",\n    \"[preflight] step=32 items=4096\",\n    \"[preflight] step=33 items=4224\",\n    \"[preflight] step=34 items=4352\",\n    \"[preflight] step=35 items=4480\",\n    \"[preflight] step=36 items=4608\",\n    \"[preflight] step=37 items=4736\",\n    \"[preflight] step=38 items=4864\",\n    \"[preflight] step=39 items=4992\",\n    \"[preflight] step=40 items=5120\",\n    \"[preflight] step=41 items=5248\",\n    \"[preflight] step=42 items=5376\",\n    \"[preflight] step=43 items=5504\",\n    \"[preflight] step=44 items=5632\",\n    \"[preflight] step=45 items=5760\",\n    \"[preflight] step=46 items=5888\",\n    \"[preflight] step=47 items=6016\",\n    \"[preflight] step=48 items=6144\",\n    \"[preflight] step=49 items=6272\",\n    \"[preflight] step=50 items=6400\"\n  ],\n  \"stderr_tail\": [\n    \"/Users/spurtinimbali/preflight/evals/.venv/lib/python3.12/site-packages/torch/utils/data/dataloader.py:1102: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, device pinned memory won't be used.\",\n    \"  super().__init__(loader)\",\n    \"/Users/spurtinimbali/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 14 leaked semaphore objects to clean up at shutdown\",\n    \"  warnings.warn('resource_tracker: There appear to be %d '\"\n  ],\n  \"id\": \"profile-20261130-123748-d39bc4\",\n  \"created_at\": 1796071068.905181\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123748-d39bc4",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.sbatch",
+    "total_items": 2000000,
+    "epochs": 8,
+    "gpus": 1
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 2000000,\n    \"epochs\": 8,\n    \"gpus\": 1,\n    \"throughput_items_per_s\": 59.53467000673122,\n    \"profile_id\": \"profile-20261130-123748-d39bc4\"\n  },\n  \"runtime_h\": {\n    \"low\": 58.2,\n    \"point\": 74.7,\n    \"high\": 106.0\n  },\n  \"gpu_hours\": {\n    \"low\": 58.2,\n    \"point\": 74.7,\n    \"high\": 106.0\n  },\n  \"usd\": {\n    \"low\": 116.0,\n    \"point\": 149.0,\n    \"high\": 212.0\n  },\n  \"kwh\": {\n    \"low\": 30.3,\n    \"point\": 38.8,\n    \"high\": 55.1\n  },\n  \"kg_co2\": {\n    \"low\": 6.06,\n    \"point\": 7.76,\n    \"high\": 11.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\",\n    \"estimated runtime (up to 106.00 h) may exceed the sbatch time limit (12.00 h)\",\n    \"exceeds the study's GPU-hour budget (1)\",\n    \"exceeds the study's dollar budget ($2)\"\n  ],\n  \"failure_risks\": [\n    \"estimated runtime (up to 106.00 h) may exceed the sbatch time limit (12.00 h)\",\n    \"exceeds the study's GPU-hour budget (1)\",\n    \"exceeds the study's dollar budget ($2)\"\n  ],\n  \"hints\": {},\n  \"sbatch\": {\n    \"job_name\": \"head-ft\",\n    \"gpus\": 1,\n    \"cpus_per_task\": 4,\n    \"mem\": \"16G\",\n    \"time_limit_h\": 12.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123754-f26fe0\",\n  \"created_at\": 1796071074.8332958\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-123748-d39bc4",
+    "estimate_id": "estimate-20261130-123754-f26fe0",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s09_over_budget_config-preflight-afmvtqxp/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"time_limit_too_short\",\n      \"title\": \"Job will likely hit its time limit\",\n      \"risk\": \"failure_risk\",\n      \"confidence\": \"high\",\n      \"evidence\": [\n        \"estimated 58.2\u2013106.0 h vs --time 12.00 h\"\n      ],\n      \"suggestion\": \"Raise --time to about 127.20 h (estimate +20%), or checkpoint and resume across jobs.\",\n      \"playbook\": \"playbook/failures.md\",\n      \"est_savings\": {\n        \"gpu_hours_at_risk\": 12.0\n      },\n      \"label\": \"Will likely fail\",\n      \"changes\": \"the time limit in the sbatch file\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"over_budget\",\n      \"title\": \"Estimate exceeds the study budget\",\n      \"risk\": \"failure_risk\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"exceeds the study's GPU-hour budget (1)\"\n      ],\n      \"suggestion\": \"Check the configuration with the researcher before launching.\",\n      \"playbook\": \"playbook/failures.md\",\n      \"est_savings\": {},\n      \"label\": \"Will likely fail\",\n      \"changes\": \"the size or configuration of the job\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"memory_overrequested\",\n      \"title\": \"Memory requested but unused\",\n      \"risk\": \"safe\",\n      \"confidence\": \"low\",\n      \"evidence\": [\n        \"--mem=16G (16384 MB) vs 453 MB peak in the profile\",\n        \"measured on a subset; the full run may need more\"\n      ],\n      \"suggestion\": \"Lower --mem to about 1.5\u00d7 the full-run peak; confirm with MaxRSS from sacct after the first full run.\",\n      \"playbook\": \"playbook/slurm-requests.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"the memory request in the sbatch file\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 2,\n    \"safe\": 1,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 12.0,\n    \"usd_at_risk\": 24.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

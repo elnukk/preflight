@@ -1,0 +1,8 @@
+--- original/train.sbatch
++++ edited/train.sbatch
+@@ -4,4 +4,4 @@
+ #SBATCH --mem=4G
+ #SBATCH --time=03:00:00
+ 
+-python train.py
++python train.py --data data/participants.csv

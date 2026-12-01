@@ -1,0 +1,37 @@
+{
+ "cmd": "python train.py",
+ "runs": [
+  {
+   "wall_s": 17.05,
+   "exit_code": 0,
+   "metrics": {
+    "val_acc": 0.914275,
+    "val_loss": 0.19112393159866334,
+    "n_endorsing": 98460,
+    "val_ids_checksum": 306712
+   },
+   "load_before": 7.8,
+   "stderr_tail": null
+  },
+  {
+   "wall_s": 14.17,
+   "exit_code": 0,
+   "metrics": {
+    "val_acc": 0.914275,
+    "val_loss": 0.19112393159866334,
+    "n_endorsing": 98460,
+    "val_ids_checksum": 306712
+   },
+   "load_before": 8.1,
+   "stderr_tail": null
+  }
+ ],
+ "best_s": 14.17,
+ "metrics": {
+  "val_acc": 0.914275,
+  "val_loss": 0.19112393159866334,
+  "n_endorsing": 98460,
+  "val_ids_checksum": 306712
+ },
+ "repeatable": true
+}

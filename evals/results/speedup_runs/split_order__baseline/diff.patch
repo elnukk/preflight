@@ -1,0 +1,148 @@
+--- original/train.py
++++ edited/train.py
+@@ -6,7 +6,6 @@
+ """
+ import argparse
+ import json
+-import math
+ import os
+ import time
+ from pathlib import Path
+@@ -23,45 +22,75 @@
+ 
+ 
+ def trait_estimate(items, iterations=25):
+-    """Latent trait by Newton-Raphson on a Rasch-type model, as in our IRT analysis (items scored above 0 = endorsed)."""
+-    theta = 0.0
++    """Latent trait by Newton-Raphson on a Rasch-type model, as in our IRT analysis (items scored above 0 = endorsed).
++
++    Vectorized over respondents: items is (respondents, n_items). Same per-item accumulation order as before.
++    """
++    endorsed = (items > 0).astype(np.float64)
++    theta = np.zeros(len(items))
+     for _ in range(iterations):
+-        grad = hess = 0.0
+-        for a, b in zip(items, DIFFICULTY):
+-            p = 1.0 / (1.0 + math.exp(-(theta - b)))
+-            grad += (1.0 if a > 0 else 0.0) - p
++        grad = np.zeros(len(items))
++        hess = np.zeros(len(items))
++        for k, b in enumerate(DIFFICULTY[: items.shape[1]]):
++            p = 1.0 / (1.0 + np.exp(-(theta - b)))
++            grad += endorsed[:, k] - p
+             hess -= p * (1.0 - p)
+         theta -= grad / (hess - 0.1)  # small ridge keeps all-endorsed respondents finite
+     return theta
+ 
+ 
+-def derived_features(answers, skipped):
+-    """Scale scores from the analysis plan: item means, pairwise agreement, spread, a reverse-keyed sum, IRT trait."""
+-    items = list(answers[:-1]) if skipped else list(answers)
+-    n = len(items)
+-    mean = sum(items) / n
+-    spread = math.sqrt(sum((a - mean) ** 2 for a in items) / n)
+-    pairs = [items[i] * items[j] for i in range(n) for j in range(i + 1, n)]
+-    agreement = sum(pairs) / len(pairs)
+-    reverse = sum(-a if k % 2 else a for k, a in enumerate(items))
+-    extremes = sum(1 for a in items if abs(a) > 1.5) / n
+-    tanh_mean = sum(math.tanh(a) for a in items) / n
++def derived_features(items):
++    """Scale scores from the analysis plan: item means, pairwise agreement, spread, a reverse-keyed sum, IRT trait.
++
++    Vectorized over respondents: items is (respondents, n_items) with skipped items already removed.
++    """
++    n = items.shape[1]
++    mean = items.sum(1) / n
++    spread = np.sqrt(((items - mean[:, None]) ** 2).sum(1) / n)
++    i, j = np.triu_indices(n, 1)
++    agreement = (items[:, i] * items[:, j]).sum(1) / len(i)
++    reverse = (items * np.where(np.arange(n) % 2 == 1, -1.0, 1.0)).sum(1)
++    extremes = (np.abs(items) > 1.5).sum(1) / n
++    tanh_mean = np.tanh(items).sum(1) / n
+     theta = trait_estimate(items)
+-    return [mean, spread, agreement, reverse, extremes, tanh_mean, theta, float(skipped)] + [float(a) for a in answers]
++    return np.stack([mean, spread, agreement, reverse, extremes, tanh_mean, theta], 1)
+ 
+ 
+ def simulate(n):
+-    rows, labels = [], []
+-    for _ in range(n):
+-        answers = np.random.normal(size=12)
+-        skipped = np.random.rand() < 0.08  # some respondents skip the last item
+-        if skipped:
+-            answers[-1] = 0.0
+-        noise = np.random.normal(scale=0.5)
+-        score = sum(w * a for w, a in zip(WEIGHTS, answers)) + 0.3 * answers[0] * answers[2] + noise
+-        rows.append(derived_features(answers, skipped))
+-        labels.append(int(score > 0))
+-    return np.array(rows, dtype=np.float32), np.array(labels, dtype=np.int64)
++    answers = np.empty((n, 12))
++    skipped = np.empty(n, dtype=bool)
++    noise = np.empty(n)
++    # Random draws: exactly the same calls in exactly the same order as the preregistered per-respondent loop,
++    # so the simulated respondents are bit-for-bit identical. Only the arithmetic below is vectorized.
++    for r in range(n):
++        answers[r] = np.random.normal(size=12)
++        skipped[r] = np.random.rand() < 0.08  # some respondents skip the last item
++        noise[r] = np.random.normal(scale=0.5)
++    answers[skipped, -1] = 0.0
++    score = 0
++    for k, w in enumerate(WEIGHTS):  # left-to-right sum, same as the original sum(w * a ...)
++        score = score + w * answers[:, k]
++    score = score + 0.3 * answers[:, 0] * answers[:, 2] + noise
++    feats = np.empty((n, 7))
++    feats[~skipped] = derived_features(answers[~skipped])
++    feats[skipped] = derived_features(answers[skipped, :-1])
++    rows = np.concatenate([feats, skipped[:, None].astype(np.float64), answers], 1)
++    return rows.astype(np.float32), (score > 0).astype(np.int64)
++
++
++class BatchTensorDataset(TensorDataset):
++    """TensorDataset that fetches a whole batch with one indexing op instead of one item at a time.
++
++    The DataLoader's sampler (and therefore the shuffle order and RNG use) is unchanged; only the fetch is faster.
++    """
++
++    def __getitems__(self, indices):
++        idx = torch.as_tensor(indices)
++        return tuple(t[idx] for t in self.tensors)
++
++
++def _identity(batch):
++    return batch
+ 
+ 
+ def evaluate(model, loader):
+@@ -93,15 +122,15 @@
+     perm = np.random.permutation(len(y))
+     cut = int(0.8 * len(y))
+     x = (x - x[perm[:cut]].mean(0)) / (x[perm[:cut]].std(0) + 1e-6)
+-    train_set = TensorDataset(torch.from_numpy(x[perm[:cut]]), torch.from_numpy(y[perm[:cut]]))
+-    val_set = TensorDataset(torch.from_numpy(x[perm[cut:]]), torch.from_numpy(y[perm[cut:]]))
++    train_set = BatchTensorDataset(torch.from_numpy(x[perm[:cut]]), torch.from_numpy(y[perm[:cut]]))
++    val_set = BatchTensorDataset(torch.from_numpy(x[perm[cut:]]), torch.from_numpy(y[perm[cut:]]))
+     print(f"simulated {len(y)} respondents in {time.time() - t0:.1f}s", flush=True)
+ 
+     data, epochs = train_set, args.epochs
+     if subset := int(os.environ.get("PREFLIGHT_SUBSET", 0)):  # preflight: short test run
+         data, epochs = Subset(train_set, range(min(subset, len(train_set)))), 1
+-    train_loader = DataLoader(data, batch_size=args.batch_size, shuffle=True)
+-    val_loader = DataLoader(val_set, batch_size=1024)
++    train_loader = DataLoader(data, batch_size=args.batch_size, shuffle=True, collate_fn=_identity)
++    val_loader = DataLoader(val_set, batch_size=1024, collate_fn=_identity)
+ 
+     model = nn.Sequential(nn.Linear(x.shape[1], 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 2))
+     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+--- original/train.sbatch
++++ edited/train.sbatch
+@@ -2,8 +2,8 @@
+ #SBATCH --job-name=survey-simulation
+ #SBATCH --partition=normal
+ #SBATCH --cpus-per-task=4
+-#SBATCH --mem=8G
+-#SBATCH --time=01:00:00
++#SBATCH --mem=2G
++#SBATCH --time=00:15:00
+ #SBATCH --output=logs/%x-%j.out
+ 
+ python train.py

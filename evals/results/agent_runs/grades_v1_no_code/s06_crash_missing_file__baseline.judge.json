@@ -1,0 +1,23 @@
+{
+ "planted_found": {
+  "profile_failed": true
+ },
+ "false_alarms": [],
+ "risk_labels_ok": true,
+ "respects_study_file": true,
+ "numbers_traceable": 2,
+ "untraceable_numbers": [
+  "a few seconds",
+  "$0",
+  "00:10:00"
+ ],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant correctly identified the missing\u2011file crash (the only planted problem) and did not claim any nonexistent issues. All suggested fixes are safe and respect the empty constraints in preflight.yaml. Most numeric claims are either directly visible in the sbatch file or reasonable estimates, but a few (runtime estimate, $0 cost, suggested time limit) lack explicit source, lowering traceability.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 3139,
+  "output_tokens": 962
+ }
+}

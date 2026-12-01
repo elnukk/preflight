@@ -1,0 +1,105 @@
+{
+ "scenario": "s08_mem_overrequested",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 44.3,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 41.4,
+ "cost_usd": 0.2098288,
+ "num_turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "final": "I've finished the check; nothing has been launched or changed. Here are the results.\n\n## Summary\n- **Will it finish?** Yes. The test run exited cleanly, and the full run should take about **15\u201320 seconds** against your 2-hour limit.\n- **Cost:** **0 GPU-hours, $0.** The job asks for no GPU and the script runs only on the CPU.\n- **Change first:** lower `--mem=128G` to about `1G`. The script used **16 MB** at its peak, so 128 GB is reserved and unused. Large requests like that can also leave the job waiting longer in the queue.\n\n## Estimate (full run: 200,000 items \u00d7 2 epochs, batch size 64, no GPU)\n\n| | low | point | high |\n|---|---|---|---|\n| Runtime | 14.5 s | 17 s | 19.6 s |\n| GPU-hours | 0 | 0 | 0 |\n| $ | 0 | 0 | 0 |\n| kWh | 0 | 0 | 0 |\n| kg CO2 | 0 | 0 | 0 |\n\n- **Basis:** the speed measured on a test run over half the data (100,000 items, 1,563 steps): about 23,600 items/s (middle half of steps: 22,100\u201324,800).\n- **Assumption:** the full run goes at the same speed as the test run.\n- **Energy (`power_source`):** it would have been estimated from the GPU's rated power, but with no GPU requested it comes to 0. The figure leaves out CPU power, which is very small for a job this short.\n\n## Warnings\n- **The GPU numbers in the profile are simulated** (synthetic test readings, not real hardware). They don't matter here, because the script uses no GPU, so the tools ignored them.\n- The test run lasted 4.6 s, under the 10 s target. A larger test wasn't useful: one full epoch takes only about 9 s, so the estimate already covers half of a real epoch.\n- No Slurm accounting (the cluster's record of past jobs) is available here, so I couldn't look up earlier runs of `irt`.\n\n## Will likely fail\nNone.\n\n## Safe fixes (results stay the same)\n\n**1. Memory requested but unused**\n- **Evidence:** you request `--mem=128G`, and the profile peaked at 16 MB. The tool rates this \"low confidence\" because it measured a subset only. The code settles it: each step creates 64 random numbers and then discards them (`train.py:29`). Nothing builds up, so memory stays about the same for the full run.\n- **What it changes:** only the memory request in the sbatch file.\n```diff\n-#SBATCH --mem=128G\n-#SBATCH --time=02:00:00\n+#SBATCH --mem=1G\n+#SBATCH --time=00:15:00\n```\n- The `--time` line wasn't flagged by the tool; I added it myself. Cutting it from 2 h to 15 min still leaves a wide margin over the ~20 s runtime, and shorter requests usually get scheduled sooner. Leave it out of the change if you'd rather keep the 2-hour limit.\n\n**2. Job mostly waiting, CPU idle**\n- **Evidence:** the CPU averaged 3.5% busy. The code shows why: each step pauses 2 ms to read the next batch from shared storage (`train.py:28`), and that wait takes most of each step.\n- **What it changes:** where and how the data is read, for example reading the next batch while the current one is processed.\n- **My recommendation: skip it.** The whole job takes about 20 seconds, so there is almost nothing to gain.\n\n## May change results / Ruled out by your study file\nNone. `must_not_change` is empty.\n\n---\n\n**Next step:** do you want me to apply the sbatch change (memory alone, or memory and time)? If so, I'll re-run the estimate and check, then tell you whether the launch guard will let the job through. I won't submit it unless you ask.",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la && cat train.sbatch && cat preflight.yaml .preflight/study.yaml 2>/dev/null",
+    "description": "List project files and read sbatch and study file"
+   },
+   "result": "Exit code 1\ntotal 24\ndrwxr-xr-x@ 5 spurtinimbali  staff   160 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 12:35 ..\n-rw-r--r--@ 1 spurtinimbali  staff  1558 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff  1403 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   121 Nov 30 00:00 train.sbatch\n#!/bin/bash\n#SBATCH --job-name=irt\n#SBATCH --cpus-per-task=2\n#SBATCH --mem=128G\n#SBATCH --time=02:00:00\n\npython train.py\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: irt\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Fit an item-response model to questionnaire data\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs:\n  - path: results/metrics.json\n    metrics:\n      rmse: 1%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours:\n  dollars:\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": true
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.py"
+   },
+   "result": "1\t\"\"\"Item-response model fit on questionnaire data.\"\"\"\n2\timport argparse\n3\timport json\n4\timport math\n5\timport os\n6\timport random\n7\timport time\n8\tfrom pathlib import Path\n9\t\n10\tp = argparse.ArgumentParser()\n11\tp.add_argument(\"--epochs\", type=int, default=2)\n12\tp.add_argument(\"--batch-size\", type=int, default=64)\n13\tp.add_argument(\"--num-samples\", type=int, default=200000)\n14\tp.add_argument(\"--io-ms\", type=float, default=2)\n15\tp.add_argument(\"--seed\", type=int, default=0)\n16\targs = p.parse_args()\n17\t\n18\trandom.seed(args.seed)\n19\tn, epochs = args.num_samples, args.epochs\n20\tif subset := os.environ.get(\"PREFLIGHT_SUBSET\"):\n21\t    n, epochs = min(n, int(subset)), 1\n22\t\n23\tprint(f\"[preflight] total_items={args.num_samples} epochs={args.epochs}\")\n24\tw, loss, seen, step = 0.0, 0.0, 0, 0\n25\tfor epoch in range(epochs):\n26\t    for start in range(0, n, args.batch_size):\n27\t        bs = min(args.batch_size, n - start)\n28\t        time.sleep(args.io_ms / 1000)  # reading the next batch from shared storage\n29\t        xs = [random.gauss(0, 1) for _ in range(bs)]\n30\t        grad = sum(2 * (w * x - 3 * x) * x for x in xs) / bs\n31\t        w -= 0.05 * grad\n32\t        loss = sum((w * x - 3 * x) ** 2 for x in xs) / bs\n33\t        seen += bs\n34\t        step += 1\n35\t        print(f\"[preflight] step={step} items={seen}\")\n36\t    print(f\"epoch {epoch} loss={loss:.6f}\")\n37\t\n38\tPath(\"results\").mkdir(exist_ok=True)\n39\tPath(\"results/metrics.json\").write_text(json.dumps({\"loss\": loss, \"w\": w, \"rmse\": math.sqrt(loss)}))\n40\t",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose"
+   },
+   "result": "\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/server/src/preflight_mcp/fixtures/dataloader_bound.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project",
+    "subset": 100000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project\",\n  \"subset\": 100000,\n  \"exit_code\": 0,\n  \"timed_out\": false,\n  \"wall_s\": 4.57,\n  \"steps_seen\": 1563,\n  \"total_items\": 200000,\n  \"epochs\": 2,\n  \"time_to_first_step_s\": 0.076,\n  \"warmup_s\": 0.864,\n  \"throughput_items_per_s\": 23598.142152773333,\n  \"throughput_p25\": 22089.884555871184,\n  \"throughput_p75\": 24815.989901824752,\n  \"window\": \"steady_state\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 19,\n    \"mean_util_pct\": 28.9,\n    \"median_util_pct\": 12,\n    \"peak_mem_mb\": 11368,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 153.1\n  },\n  \"cpu\": {\n    \"mean_pct\": 3.5,\n    \"peak_rss_mb\": 16.1,\n    \"n_samples\": 19\n  },\n  \"stdout_tail\": [\n    \"[preflight] step=1535 items=98240\",\n    \"[preflight] step=1536 items=98304\",\n    \"[preflight] step=1537 items=98368\",\n    \"[preflight] step=1538 items=98432\",\n    \"[preflight] step=1539 items=98496\",\n    \"[preflight] step=1540 items=98560\",\n    \"[preflight] step=1541 items=98624\",\n    \"[preflight] step=1542 items=98688\",\n    \"[preflight] step=1543 items=98752\",\n    \"[preflight] step=1544 items=98816\",\n    \"[preflight] step=1545 items=98880\",\n    \"[preflight] step=1546 items=98944\",\n    \"[preflight] step=1547 items=99008\",\n    \"[preflight] step=1548 items=99072\",\n    \"[preflight] step=1549 items=99136\",\n    \"[preflight] step=1550 items=99200\",\n    \"[preflight] step=1551 items=99264\",\n    \"[preflight] step=1552 items=99328\",\n    \"[preflight] step=1553 items=99392\",\n    \"[preflight] step=1554 items=99456\",\n    \"[preflight] step=1555 items=99520\",\n    \"[preflight] step=1556 items=99584\",\n    \"[preflight] step=1557 items=99648\",\n    \"[preflight] step=1558 items=99712\",\n    \"[preflight] step=1559 items=99776\",\n    \"[preflight] step=1560 items=99840\",\n    \"[preflight] step=1561 items=99904\",\n    \"[preflight] step=1562 items=99968\",\n    \"[preflight] step=1563 items=100000\",\n    \"epoch 0 loss=0.000000\"\n  ],\n  \"stderr_tail\": [],\n  \"restored_outputs\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/results/metrics.json (removed; it did not exist before)\"\n  ],\n  \"id\": \"profile-20261130-123541-2039a3\",\n  \"created_at\": 1796070941.391359\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123541-2039a3",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.sbatch",
+    "total_items": 200000,
+    "epochs": 2,
+    "gpus": 0
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 200000,\n    \"epochs\": 2,\n    \"gpus\": 0,\n    \"throughput_items_per_s\": 23598.142152773333,\n    \"profile_id\": \"profile-20261130-123541-2039a3\"\n  },\n  \"runtime_h\": {\n    \"low\": 0.00402,\n    \"point\": 0.00473,\n    \"high\": 0.00544\n  },\n  \"gpu_hours\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"usd\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kwh\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kg_co2\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\"\n  ],\n  \"failure_risks\": [],\n  \"hints\": {\n    \"epochs\": 2,\n    \"batch_size\": 64,\n    \"total_items\": 200000\n  },\n  \"sbatch\": {\n    \"job_name\": \"irt\",\n    \"cpus_per_task\": 2,\n    \"mem\": \"128G\",\n    \"time_limit_h\": 2.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123546-d28951\",\n  \"created_at\": 1796070946.6323898\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-123541-2039a3",
+    "estimate_id": "estimate-20261130-123546-d28951",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s08_mem_overrequested-preflight-uwso5j7o/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"io_bound\",\n      \"title\": \"Job mostly waiting: CPU idle\",\n      \"risk\": \"safe\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"job CPU 3.5% (100% = one core)\",\n        \"script uses no GPU framework, so GPU telemetry was ignored\"\n      ],\n      \"suggestion\": \"Find what each step waits on (disk, network, sleeps, remote calls) and overlap or cache it.\",\n      \"playbook\": \"playbook/dataloading.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"where and how the data is read\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"memory_overrequested\",\n      \"title\": \"Memory requested but unused\",\n      \"risk\": \"safe\",\n      \"confidence\": \"low\",\n      \"evidence\": [\n        \"--mem=128G (131072 MB) vs 16 MB peak in the profile\",\n        \"measured on a subset; the full run may need more\"\n      ],\n      \"suggestion\": \"Lower --mem to about 1.5\u00d7 the full-run peak; confirm with MaxRSS from sacct after the first full run.\",\n      \"playbook\": \"playbook/slurm-requests.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"the memory request in the sbatch file\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 0,\n    \"safe\": 2,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0,\n    \"usd_at_risk\": 0.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

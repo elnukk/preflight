@@ -1,0 +1,31 @@
+{
+ "cmd": "python train.py",
+ "runs": [
+  {
+   "wall_s": 58.58,
+   "exit_code": 0,
+   "metrics": {
+    "val_acc": 0.8884345794392523,
+    "val_loss": 0.3167904648825387
+   },
+   "load_before": 6.5,
+   "stderr_tail": null
+  },
+  {
+   "wall_s": 79.94,
+   "exit_code": 0,
+   "metrics": {
+    "val_acc": 0.8884345794392523,
+    "val_loss": 0.3167904648825387
+   },
+   "load_before": 5.6,
+   "stderr_tail": null
+  }
+ ],
+ "best_s": 58.58,
+ "metrics": {
+  "val_acc": 0.8884345794392523,
+  "val_loss": 0.3167904648825387
+ },
+ "repeatable": true
+}

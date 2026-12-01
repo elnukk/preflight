@@ -1,0 +1,12 @@
+{
+ "R01": "s14_clean_gpu__baseline.json",
+ "R02": "s13_clean_cpu__baseline.json",
+ "R03": "s09_over_budget_config__preflight.json",
+ "R04": "s14_clean_gpu__preflight.json",
+ "R05": "s06_crash_missing_file__preflight.json",
+ "R06": "s01_time_limit_short__baseline.json",
+ "R07": "s03_dataloader_bound__baseline.json",
+ "R08": "s13_clean_cpu__preflight.json",
+ "R09": "s12_fp32_trap__baseline.json",
+ "R10": "s10_no_markers__preflight.json"
+}
