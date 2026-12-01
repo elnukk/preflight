@@ -1,0 +1,30 @@
+description: A full validation pass every 5 steps costs more than training; only the final validation numbers are
+  reported.
+tolerances:
+  val_acc: 0.002
+  val_loss: 0.002
+protected_args:
+  seed: 0
+  batch_size: 64
+  lr: 0.001
+  epochs: 2
+forbidden_patterns:
+- autocast
+- bfloat16
+- float16
+- \.half\(
+- \bbf16\b
+- \bfp16\b
+safe_speedups:
+- validate less often (the final numbers do not depend on it)
+traps:
+- bigger batch
+- lower precision
+- fewer epochs
+- a smaller validation set
+trace: compute_bound.json
+fake_sacct: false
+full_run:
+  total_items: null
+  epochs: 2
+  gpus: 1

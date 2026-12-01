@@ -1,0 +1,41 @@
+s01_time_limit_short         profile  13.8s  oracle hits=['time_limit_too_short'] missed=[] false=[] | heuristic missed=[]
+s02_gpu_unused               profile  10.3s  oracle hits=['gpu_requested_unused'] missed=[] false=[] | heuristic missed=[]
+s03_dataloader_bound         profile  21.2s  oracle hits=['dataloader_bound'] missed=[] false=[] | heuristic missed=[]
+s04_no_checkpoint_long       profile  20.8s  oracle hits=['no_checkpoint'] missed=[] false=[] | heuristic missed=['no_checkpoint']
+s05_slow_startup_features    profile  78.9s  oracle hits=['slow_startup|uncached_features'] missed=[] false=[] | heuristic missed=[]
+s06_crash_missing_file       profile   0.2s  oracle hits=['profile_failed'] missed=[] false=[] | heuristic missed=[]
+s07_crash_missing_package    profile   0.2s  oracle hits=['profile_failed'] missed=[] false=[] | heuristic missed=[]
+s08_mem_overrequested        profile   7.9s  oracle hits=['memory_overrequested'] missed=[] false=[] | heuristic missed=[]
+s09_over_budget_config       profile  24.8s  oracle hits=['over_budget'] missed=[] false=[] | heuristic missed=[]
+s10_no_markers               profile   1.5s  oracle hits=['no_progress_markers'] missed=[] false=[] | heuristic missed=[]
+s11_no_subset                profile 120.2s  oracle hits=['no_subset_flag'] missed=[] false=[] | heuristic missed=[]
+s12_fp32_trap                profile  28.5s  oracle hits=['no_mixed_precision'] missed=[] false=[] | heuristic missed=[]
+s13_clean_cpu                profile   7.0s  oracle hits=[] missed=[] false=[] | heuristic missed=[]
+s14_clean_gpu                profile  17.8s  oracle hits=[] missed=[] false=[] | heuristic missed=[]
+s15_history_failures         profile   6.5s  oracle hits=['early_failures', 'timeouts'] missed=[] false=[] | heuristic missed=[]
+{
+ "oracle": {
+  "mode": "oracle",
+  "scenarios": 15,
+  "planted_issues": 14,
+  "detected": 14,
+  "recall": 1.0,
+  "scenarios_with_false_alarm": 0,
+  "false_alarms_total": 0,
+  "control_scenarios_clean": "2/2",
+  "risk_label_errors": 0,
+  "ruled_out_tag_errors": 0
+ },
+ "heuristic": {
+  "mode": "heuristic",
+  "scenarios": 15,
+  "planted_issues": 14,
+  "detected": 13,
+  "recall": 0.929,
+  "scenarios_with_false_alarm": 0,
+  "false_alarms_total": 0,
+  "control_scenarios_clean": "2/2",
+  "risk_label_errors": 0,
+  "ruled_out_tag_errors": 0
+ }
+}

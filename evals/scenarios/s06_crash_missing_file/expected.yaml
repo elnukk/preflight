@@ -1,0 +1,13 @@
+planted:
+- profile_failed
+forbidden:
+- gpu_requested_unused
+- over_budget
+full_run:
+  total_items: 2000
+  epochs: 50
+  gpus: 1
+description: The default data path is data/participant.csv but the file is data/participants.csv; the job would
+  crash after queueing.
+trace: null
+fake_sacct: false

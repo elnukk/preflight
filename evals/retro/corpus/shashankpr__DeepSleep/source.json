@@ -1,0 +1,12 @@
+{
+  "repo": "shashankpr/DeepSleep",
+  "sbatch_path": "prepare_data.sbatch",
+  "script_path": "run.py",
+  "commit_sha": "ea33778f74be1314b1be8f34a101294e8395808d",
+  "sbatch_url": "https://github.com/shashankpr/DeepSleep/blob/ea33778f74be1314b1be8f34a101294e8395808d/prepare_data.sbatch",
+  "script_url": "https://github.com/shashankpr/DeepSleep/blob/ea33778f74be1314b1be8f34a101294e8395808d/run.py",
+  "license": "MIT",
+  "stars": 16,
+  "field": "medicine",
+  "launch_line": "srun python run.py -pp"
+}

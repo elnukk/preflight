@@ -5,10 +5,10 @@ from pathlib import Path
 
 
 def find_root(start: Path) -> Path:
-    """Nearest ancestor holding a .preflight/ directory, else `start` itself."""
+    """Nearest ancestor holding preflight.yaml or a .preflight/ directory, else `start` itself."""
     start = start.resolve()
     for d in [start, *start.parents]:
-        if (d / ".preflight").is_dir():
+        if (d / "preflight.yaml").is_file() or (d / ".preflight").is_dir():
             return d
     return start
 

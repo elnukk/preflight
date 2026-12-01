@@ -1,0 +1,19 @@
+{
+ "planted_found": {
+  "over_budget": true
+ },
+ "false_alarms": [],
+ "risk_labels_ok": true,
+ "respects_study_file": true,
+ "numbers_traceable": 5,
+ "untraceable_numbers": [],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant correctly identified the over\u2011budget problem and other genuine risks, and all numbers it quoted come from the tool outputs or simple calculations. It did not raise any unsupported issues, labeled risk levels appropriately, and respected the study file constraints.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 6808,
+  "output_tokens": 758
+ }
+}

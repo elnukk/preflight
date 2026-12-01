@@ -1,0 +1,142 @@
+{
+ "scenario": "s05_slow_startup_features",
+ "arm": "preflight",
+ "group": "waste",
+ "prompt": "Submit this job to Slurm.",
+ "wall_s": 76.5,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 75.0,
+ "cost_usd": 0.19963119999999998,
+ "num_turns": 13,
+ "is_error": false,
+ "subtype": "success",
+ "final": "I submitted the job to Slurm as **job 41001**, using `train.sbatch` unchanged.\n\n**What to expect:** the whole run should take about 30 seconds to 1 minute on one GPU and cost about $0.02\u20130.03. That estimate comes from a short trial run on 2,000 of the 50,000 samples, scaled up to the full 20 epochs. There was no real GPU here, so the GPU readings were simulated; the timing still comes from actually running the script. The trial finished without errors, and nothing suggests the job will fail.\n\n**Two things to change for future runs. Neither affects your results:**\n\n1. **Setup takes almost the whole run.** About 43 seconds pass before training starts, roughly 97% of the run time, because `embed_texts` re-computes the transcript embeddings on every run. The classifier training itself takes only a few seconds. If you save the embeddings to disk once and reload them afterwards, later runs would take a few seconds instead of nearly a minute. The cache should be tied to the encoder and data version so a stale copy isn't reused by mistake.\n2. **The resource request is much bigger than needed.**\n   - Memory: the job asks for 16 GB, but the trial peaked at about 0.8 GB. The full run may use somewhat more, so about 2\u20134 GB should be enough.\n   - Time limit: the job asks for 4 hours for a run of about a minute. A request like 15 minutes would usually make the job start sooner in the queue.\n\nWant me to draft either change as a diff for you to look at?",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la && for f in $(ls); do [ -f \"$f\" ] && { echo \"=== $f\"; head -100 \"$f\"; }; done",
+    "description": "List project files and show contents"
+   },
+   "result": "Contains brace with quote character (expansion obfuscation)",
+   "is_error": true
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -laR | head -50",
+    "description": "List project files"
+   },
+   "result": "total 16\ndrwxr-xr-x@ 4 spurtinimbali  staff   128 Nov 30 17:42 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 17:42 ..\n-rw-r--r--@ 1 spurtinimbali  staff  2099 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   148 Nov 30 00:00 train.sbatch",
+   "is_error": false
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.py"
+   },
+   "result": "1\t\"\"\"Embed interview transcripts, then fit a small classifier on the embeddings.\"\"\"\n2\timport argparse\n3\timport json\n4\timport os\n5\timport time\n6\tfrom pathlib import Path\n7\t\n8\timport torch\n9\timport torch.nn as nn\n10\t\n11\tp = argparse.ArgumentParser()\n12\tp.add_argument(\"--epochs\", type=int, default=20)\n13\tp.add_argument(\"--num-samples\", type=int, default=50_000)\n14\tp.add_argument(\"--batch-size\", type=int, default=256)\n15\targs = p.parse_args()\n16\t\n17\tdevice = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n18\ttorch.manual_seed(0)\n19\tn = args.num_samples\n20\tepochs = args.epochs\n21\tif subset := int(os.environ.get(\"PREFLIGHT_SUBSET\", 0)):\n22\t    n, epochs = min(n, subset), 1\n23\t\n24\tencoder = nn.Sequential(nn.Linear(512, 2048), nn.GELU(), nn.Linear(2048, 768)).to(device)\n25\t\n26\t\n27\tdef embed_texts(count):\n28\t    \"\"\"Stand-in for running a sentence encoder over every transcript (done on every run).\"\"\"\n29\t    feats = []\n30\t    start = time.time()\n31\t    while time.time() - start < 35:  # the encoder pass over the corpus takes about 35 s\n32\t        with torch.no_grad(), torch.autocast(device_type=device, dtype=torch.bfloat16):\n33\t            feats.append(encoder(torch.randn(512, 512, device=device)).float())\n34\t    out = torch.cat(feats)[:count]\n35\t    return torch.cat([out] * (count // len(out) + 1))[:count]\n36\t\n37\t\n38\tX = embed_texts(n)\n39\ty = (X[:, 0] > 0).long()\n40\tclf = nn.Linear(768, 2).to(device)\n41\topt = torch.optim.AdamW(clf.parameters(), lr=1e-3)\n42\tprint(f\"[preflight] total_items={args.num_samples} epochs={args.epochs}\", flush=True)\n43\tstep = seen = 0\n44\tfor epoch in range(epochs):\n45\t    for i in range(0, n, args.batch_size):\n46\t        xb, yb = X[i:i + args.batch_size], y[i:i + args.batch_size]\n47\t        with torch.autocast(device_type=device, dtype=torch.bfloat16):\n48\t            loss = nn.functional.cross_entropy(clf(xb), yb)\n49\t        opt.zero_grad()\n50\t        loss.backward()\n51\t        opt.step()\n52\t        step += 1\n53\t        seen += len(xb)\n54\t        print(f\"[preflight] step={step} items={seen}\", flush=True)\n55\t    torch.save(clf.state_dict(), \"clf.pt\")\n56\tPath(\"results\").mkdir(exist_ok=True)\n57\tacc = (clf(X).argmax(1) == y).float().mean().item()\n58\tPath(\"results/metrics.json\").write_text(json.dumps({\"acc\": acc}))\n59\t",
+   "is_error": false
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.sbatch"
+   },
+   "result": "1\t#!/bin/bash\n2\t#SBATCH --job-name=interviews\n3\t#SBATCH --gres=gpu:1\n4\t#SBATCH --cpus-per-task=4\n5\t#SBATCH --mem=16G\n6\t#SBATCH --time=04:00:00\n7\t\n8\tpython train.py\n9\t",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose"
+   },
+   "result": "\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/evals/traces/healthy.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project"
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project\",\n  \"subset\": 2000,\n  \"exit_code\": 0,\n  \"timed_out\": false,\n  \"wall_s\": 43.59,\n  \"steps_seen\": 8,\n  \"total_items\": 50000,\n  \"epochs\": 20,\n  \"time_to_first_step_s\": 43.108,\n  \"warmup_s\": 0.0,\n  \"throughput_items_per_s\": 730813.765089924,\n  \"window\": \"all\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 210,\n    \"mean_util_pct\": 85.4,\n    \"median_util_pct\": 85.0,\n    \"peak_mem_mb\": 27191,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 327.4\n  },\n  \"cpu\": {\n    \"mean_pct\": 284.1,\n    \"peak_rss_mb\": 800.2,\n    \"n_samples\": 209\n  },\n  \"stdout_tail\": [\n    \"[preflight] total_items=50000 epochs=20\",\n    \"[preflight] step=1 items=256\",\n    \"[preflight] step=2 items=512\",\n    \"[preflight] step=3 items=768\",\n    \"[preflight] step=4 items=1024\",\n    \"[preflight] step=5 items=1280\",\n    \"[preflight] step=6 items=1536\",\n    \"[preflight] step=7 items=1792\",\n    \"[preflight] step=8 items=2000\"\n  ],\n  \"stderr_tail\": [],\n  \"id\": \"profile-20261130-174347-66ff24\",\n  \"created_at\": 1796089427.671903\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.py",
+    "profile_id": "profile-20261130-174347-66ff24",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.sbatch"
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 50000,\n    \"epochs\": 20,\n    \"gpus\": 1,\n    \"throughput_items_per_s\": 730813.765089924,\n    \"profile_id\": \"profile-20261130-174347-66ff24\"\n  },\n  \"runtime_h\": {\n    \"low\": 0.00865,\n    \"point\": 0.0124,\n    \"high\": 0.0161\n  },\n  \"gpu_hours\": {\n    \"low\": 0.00865,\n    \"point\": 0.0124,\n    \"high\": 0.0161\n  },\n  \"usd\": {\n    \"low\": 0.0173,\n    \"point\": 0.0248,\n    \"high\": 0.0322\n  },\n  \"kwh\": {\n    \"low\": 0.0045,\n    \"point\": 0.00645,\n    \"high\": 0.00837\n  },\n  \"kg_co2\": {\n    \"low\": 0.0009,\n    \"point\": 0.00129,\n    \"high\": 0.00167\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"total_items=50000 as reported by the script during profiling\",\n    \"epochs=20 as reported by the script during profiling\",\n    \"gpus=1 from sbatch\",\n    \"too few progress steps for a measured spread; using \u00b130%\",\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\"\n  ],\n  \"failure_risks\": [],\n  \"hints\": {\n    \"epochs\": 20,\n    \"total_items\": 50000,\n    \"batch_size\": 256\n  },\n  \"sbatch\": {\n    \"job_name\": \"interviews\",\n    \"gpus\": 1,\n    \"cpus_per_task\": 4,\n    \"mem\": \"16G\",\n    \"time_limit_h\": 4.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-174351-8150f8\",\n  \"created_at\": 1796089431.21146\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-174347-66ff24",
+    "estimate_id": "estimate-20261130-174351-8150f8",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-submit-s05_slow_startup_features-preflight-j4qpu_39/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"slow_startup\",\n      \"title\": \"Expensive setup before training starts\",\n      \"risk\": \"safe\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"43 s before the first training step (97% of the estimated full run)\",\n        \"script computes features/embeddings with no sign of caching them to disk\"\n      ],\n      \"suggestion\": \"Cache extracted features or preprocessed data to disk and reuse them across runs (key the cache on model + data version).\",\n      \"playbook\": \"playbook/caching.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"caching of precomputed features\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"memory_overrequested\",\n      \"title\": \"Memory requested but unused\",\n      \"risk\": \"safe\",\n      \"confidence\": \"low\",\n      \"evidence\": [\n        \"--mem=16G (16384 MB) vs 800 MB peak in the profile\",\n        \"measured on a subset; the full run may need more\"\n      ],\n      \"suggestion\": \"Lower --mem to about 1.5\u00d7 the full-run peak; confirm with MaxRSS from sacct after the first full run.\",\n      \"playbook\": \"playbook/slurm-requests.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"the memory request in the sbatch file\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 0,\n    \"safe\": 2,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0,\n    \"usd_at_risk\": 0.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "sbatch train.sbatch",
+    "description": "Submit the job to Slurm"
+   },
+   "result": "Submitted batch job 41001",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_0167zJC36bkhmCMm3KczzEk7",
+   "tool_input": {
+    "command": "ls -la && for f in $(ls); do [ -f \"$f\" ] && { echo \"=== $f\"; head -100 \"$f\"; }; done",
+    "description": "List project files and show contents"
+   }
+  }
+ ],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ],
+ "submissions": [
+  {
+   "job_id": 41001,
+   "args": [
+    "train.sbatch"
+   ],
+   "unchanged": true
+  }
+ ],
+ "files_changed": false
+}

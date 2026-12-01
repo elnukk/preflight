@@ -3,6 +3,11 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
-.preflight/profiles/
-.preflight/estimates/
+**/.preflight/profiles/
+**/.preflight/estimates/
+**/.preflight/verifications/
 benchmarks/**/results/
+evals/.venv/
+*.pt
+checkpoint.json
+evals/realdata/data/

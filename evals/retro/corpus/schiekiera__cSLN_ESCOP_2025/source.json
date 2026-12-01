@@ -1,0 +1,12 @@
+{
+  "repo": "schiekiera/cSLN_ESCOP_2025",
+  "sbatch_path": "sh_files/German/03_extract_features_german.sh",
+  "script_path": "py_files/extract_features_german.py",
+  "commit_sha": "132f857af7d5c9e87a48b2d20bff92ba28b88c35",
+  "sbatch_url": "https://github.com/schiekiera/cSLN_ESCOP_2025/blob/132f857af7d5c9e87a48b2d20bff92ba28b88c35/sh_files/German/03_extract_features_german.sh",
+  "script_url": "https://github.com/schiekiera/cSLN_ESCOP_2025/blob/132f857af7d5c9e87a48b2d20bff92ba28b88c35/py_files/extract_features_german.py",
+  "license": null,
+  "stars": 0,
+  "field": "psych",
+  "launch_line": "python home_directorycsln/py_files/German/extract_features_german.py"
+}

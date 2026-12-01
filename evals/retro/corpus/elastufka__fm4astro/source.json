@@ -1,0 +1,12 @@
+{
+  "repo": "elastufka/fm4astro",
+  "sbatch_path": "sbatch_scripts/extract_features_rgz.sh",
+  "script_path": "extract_features.py",
+  "commit_sha": "d91b420fa3580177a8226f96ec01afc1f8055754",
+  "sbatch_url": "https://github.com/elastufka/fm4astro/blob/d91b420fa3580177a8226f96ec01afc1f8055754/sbatch_scripts/extract_features_rgz.sh",
+  "script_url": "https://github.com/elastufka/fm4astro/blob/d91b420fa3580177a8226f96ec01afc1f8055754/extract_features.py",
+  "license": "GPL-3.0",
+  "stars": 4,
+  "field": "physics",
+  "launch_line": "srun python extract_features.py --dataset_train $data_path --test --img_fmt PIL"
+}

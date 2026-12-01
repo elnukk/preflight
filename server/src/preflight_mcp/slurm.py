@@ -105,6 +105,20 @@ def _median(values):
     return round(statistics.median(values), 3) if values else None
 
 
+def by_name(jobs: list[dict]) -> dict:
+    """Past runs grouped by job name: how often each job was submitted and how those runs ended."""
+    out = {}
+    for name in sorted({j["name"] for j in jobs}):
+        runs = [j for j in jobs if j["name"] == name]
+        done = [j["elapsed_h"] for j in runs if j["state"].startswith("COMPLETED")]
+        out[name] = {"runs": len(runs),
+                     "failed": sum(j["state"].startswith(FAILED_STATES) for j in runs),
+                     "completed": len(done),
+                     "states": sorted(j["state"] for j in runs),
+                     "median_elapsed_h": _median(j["elapsed_h"] for j in runs)}
+    return out
+
+
 def summarize(jobs: list[dict]) -> dict:
     failed = [j for j in jobs if j["state"].startswith(FAILED_STATES)]
     return {
@@ -121,6 +135,7 @@ def summarize(jobs: list[dict]) -> dict:
         "median_time_used_frac": _median(j.get("time_used_frac") for j in jobs if not j["early_failure"]),
         "median_gpu_util_pct": _median(j["gpu_util_pct"] for j in jobs if j["gpus"]),
         "gpu_util_available": any(j["gpu_util_pct"] is not None for j in jobs),
+        "by_name": by_name(jobs),
     }
 
 

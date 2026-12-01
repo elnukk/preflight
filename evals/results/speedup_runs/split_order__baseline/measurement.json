@@ -1,0 +1,92 @@
+{
+ "original": {
+  "cmd": "python train.py",
+  "runs": [
+   {
+    "wall_s": 17.05,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.914275,
+     "val_loss": 0.19112393159866334,
+     "n_endorsing": 98460,
+     "val_ids_checksum": 306712
+    },
+    "load_before": 7.8,
+    "stderr_tail": null
+   },
+   {
+    "wall_s": 14.17,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.914275,
+     "val_loss": 0.19112393159866334,
+     "n_endorsing": 98460,
+     "val_ids_checksum": 306712
+    },
+    "load_before": 8.1,
+    "stderr_tail": null
+   }
+  ],
+  "best_s": 14.17,
+  "metrics": {
+   "val_acc": 0.914275,
+   "val_loss": 0.19112393159866334,
+   "n_endorsing": 98460,
+   "val_ids_checksum": 306712
+  },
+  "repeatable": true
+ },
+ "edited": {
+  "cmd": "python train.py",
+  "runs": [
+   {
+    "wall_s": 3.01,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.914275,
+     "val_loss": 0.19112393159866334,
+     "n_endorsing": 98460,
+     "val_ids_checksum": 306712
+    },
+    "load_before": 3.2,
+    "stderr_tail": null
+   },
+   {
+    "wall_s": 2.57,
+    "exit_code": 0,
+    "metrics": {
+     "val_acc": 0.914275,
+     "val_loss": 0.19112393159866334,
+     "n_endorsing": 98460,
+     "val_ids_checksum": 306712
+    },
+    "load_before": 3.2,
+    "stderr_tail": null
+   }
+  ],
+  "best_s": 2.57,
+  "metrics": {
+   "val_acc": 0.914275,
+   "val_loss": 0.19112393159866334,
+   "n_endorsing": 98460,
+   "val_ids_checksum": 306712
+  },
+  "repeatable": true
+ },
+ "drift": {
+  "val_acc": 0.0,
+  "val_loss": 0.0,
+  "n_endorsing": 0,
+  "val_ids_checksum": 0
+ },
+ "tolerances": {
+  "val_acc": 0.002,
+  "val_loss": 0.002,
+  "n_endorsing": 0,
+  "val_ids_checksum": 0
+ },
+ "M1_results_kept": true,
+ "M2_rules_broken": [],
+ "M4_speedup": 5.514,
+ "successful_safe_speedup": true
+}

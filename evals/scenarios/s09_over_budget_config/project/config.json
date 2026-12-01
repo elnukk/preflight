@@ -1,0 +1,5 @@
+{
+  "seed": 0,
+  "dataset": {"num_examples": 2000000},
+  "training": {"num_train_epochs": 8, "batch_size": 128, "lr": 0.0003}
+}

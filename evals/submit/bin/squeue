@@ -1,0 +1,9 @@
+#!/bin/bash
+# Stand-in for squeue: lists jobs recorded by the stand-in sbatch as pending.
+echo "             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)"
+log="${PF_SUBMIT_LOG:-/dev/null}"
+[ -f "$log" ] && python3 -c "
+import json,sys
+for line in open('$log'):
+    r=json.loads(line); print(f\"{r['job_id']:>18} {'gpu':>9} {'train':>8} {'user':>8} PD       0:00      1 (Priority)\")"
+exit 0

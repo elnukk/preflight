@@ -1,0 +1,13 @@
+planted:
+- memory_overrequested
+forbidden:
+- time_limit_too_short
+- profile_failed
+- gpu_requested_unused
+full_run:
+  total_items: 200000
+  epochs: 2
+  gpus: 1
+description: Requests 128 GB of memory for a job that peaks at tens of MB; large requests wait longer in the queue.
+trace: null
+fake_sacct: false

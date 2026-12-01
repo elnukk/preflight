@@ -1,0 +1,15 @@
+{
+  "name": "preflight",
+  "owner": { "name": "Elanu Karakus and Spurti Nimbali" },
+  "metadata": {
+    "description": "Preflight: estimate, profile and diagnose GPU and Slurm jobs before they launch."
+  },
+  "plugins": [
+    {
+      "name": "preflight",
+      "source": "./",
+      "description": "Compute-aware layer between researchers, coding agents and GPU clusters: estimate, profile and diagnose jobs before they launch.",
+      "version": "0.2.0"
+    }
+  ]
+}

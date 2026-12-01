@@ -1,0 +1,12 @@
+{
+  "repo": "HReynaud/EchoDiffusion",
+  "sbatch_path": "diffusion/slurms/train_1SCM_stage1.sh",
+  "script_path": "diffusion/train.py",
+  "commit_sha": "25dd9ada1ca1e66a5b4bbc159c573453712057cf",
+  "sbatch_url": "https://github.com/HReynaud/EchoDiffusion/blob/25dd9ada1ca1e66a5b4bbc159c573453712057cf/diffusion/slurms/train_1SCM_stage1.sh",
+  "script_url": "https://github.com/HReynaud/EchoDiffusion/blob/25dd9ada1ca1e66a5b4bbc159c573453712057cf/diffusion/train.py",
+  "license": "MIT",
+  "stars": 76,
+  "field": "medicine",
+  "launch_line": "timeout 23h accelerate launch --multi_gpu --num_processes=8 diffusion/train.py --config diffusion/configs/1SCM.yaml --stage 1 --bs 4 --ignore_time 0.25"
+}

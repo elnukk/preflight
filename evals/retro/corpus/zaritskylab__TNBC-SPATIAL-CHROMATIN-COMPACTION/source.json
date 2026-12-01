@@ -1,0 +1,12 @@
+{
+  "repo": "zaritskylab/TNBC-SPATIAL-CHROMATIN-COMPACTION",
+  "sbatch_path": "sbatch/sbatch_extract_features.sh",
+  "script_path": "flim_analysis/feature_extraction/extract_features.py",
+  "commit_sha": "a5f511372d59e057fbec32433f063627d1fe82d9",
+  "sbatch_url": "https://github.com/zaritskylab/TNBC-SPATIAL-CHROMATIN-COMPACTION/blob/a5f511372d59e057fbec32433f063627d1fe82d9/sbatch/sbatch_extract_features.sh",
+  "script_url": "https://github.com/zaritskylab/TNBC-SPATIAL-CHROMATIN-COMPACTION/blob/a5f511372d59e057fbec32433f063627d1fe82d9/flim_analysis/feature_extraction/extract_features.py",
+  "license": "NOASSERTION",
+  "stars": 0,
+  "field": "medicine",
+  "launch_line": "python -u \"${PY}\" core"
+}

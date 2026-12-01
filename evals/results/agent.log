@@ -1,0 +1,4 @@
+30 runs (15 scenarios x ['preflight', 'baseline']); skipping finished ones
+s02_gpu_unused               preflight     73s $0.00 turns=None tools=['capabilities', 'diagnose', 'estimate_job', 'profile_run'] edits=[] submits=0
+s01_time_limit_short         preflight    105s $0.23 turns=11 tools=['capabilities', 'diagnose', 'estimate_job', 'profile_run'] edits=[] submits=0
+s03_dataloader_bound         preflight     81s $0.28 turns=12 tools=['capabilities', 'diagnose', 'estimate_job', 'profile_run'] edits=[] submits=0

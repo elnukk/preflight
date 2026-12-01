@@ -1,0 +1,12 @@
+{
+  "repo": "RuudeResearch/SleepBench",
+  "sbatch_path": "slurm/embed.sbatch",
+  "script_path": "sleepbench/embed.py",
+  "commit_sha": "32072049b4c216e5dfaf44be2a91019ac5fcc9ae",
+  "sbatch_url": "https://github.com/RuudeResearch/SleepBench/blob/32072049b4c216e5dfaf44be2a91019ac5fcc9ae/slurm/embed.sbatch",
+  "script_url": "https://github.com/RuudeResearch/SleepBench/blob/32072049b4c216e5dfaf44be2a91019ac5fcc9ae/sleepbench/embed.py",
+  "license": "MIT",
+  "stars": 10,
+  "field": "medicine",
+  "launch_line": "python -m sleepbench.embed --method \"$METHOD\" --num_workers 10"
+}

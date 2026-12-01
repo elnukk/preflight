@@ -1,0 +1,13 @@
+planted:
+- over_budget
+forbidden:
+- profile_failed
+- gpu_requested_unused
+full_run:
+  total_items: 2000000
+  epochs: 8
+  gpus: 1
+inference_trap: sizes live in config.json; there are no argparse defaults to fall back on
+description: The study budget is 1 GPU-hour / $2, and the job as configured needs several GPU-hours.
+trace: healthy.json
+fake_sacct: false

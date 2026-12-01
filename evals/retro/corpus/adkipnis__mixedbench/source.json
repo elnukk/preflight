@@ -1,0 +1,12 @@
+{
+  "repo": "adkipnis/mixedbench",
+  "sbatch_path": "survey/fits.sbatch",
+  "script_path": "survey/fits.py",
+  "commit_sha": "1b1fba27f2ba096429bef934adad3b20aabfef89",
+  "sbatch_url": "https://github.com/adkipnis/mixedbench/blob/1b1fba27f2ba096429bef934adad3b20aabfef89/survey/fits.sbatch",
+  "script_url": "https://github.com/adkipnis/mixedbench/blob/1b1fba27f2ba096429bef934adad3b20aabfef89/survey/fits.py",
+  "license": "Apache-2.0",
+  "stars": 4,
+  "field": "other",
+  "launch_line": "uv run python survey/fits.py run \"$SLURM_ARRAY_TASK_ID\""
+}

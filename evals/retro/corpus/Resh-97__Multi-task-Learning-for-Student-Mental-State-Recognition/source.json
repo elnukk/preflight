@@ -1,0 +1,12 @@
+{
+  "repo": "Resh-97/Multi-task-Learning-for-Student-Mental-State-Recognition",
+  "sbatch_path": "runJob.slurm",
+  "script_path": "FECNet.py",
+  "commit_sha": "a772b3e67050123b8a870bab44a34ea6f9afaa1c",
+  "sbatch_url": "https://github.com/Resh-97/Multi-task-Learning-for-Student-Mental-State-Recognition/blob/a772b3e67050123b8a870bab44a34ea6f9afaa1c/runJob.slurm",
+  "script_url": "https://github.com/Resh-97/Multi-task-Learning-for-Student-Mental-State-Recognition/blob/a772b3e67050123b8a870bab44a34ea6f9afaa1c/FECNet.py",
+  "license": null,
+  "stars": 4,
+  "field": "psych",
+  "launch_line": "python FECNet.py"
+}

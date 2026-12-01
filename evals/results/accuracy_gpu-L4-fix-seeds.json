@@ -1,0 +1,1139 @@
+{
+ "summary": {
+  "tag": "gpu-L4-fix-seeds",
+  "jobs": 16,
+  "measured": 16,
+  "median_abs_error": 0.08,
+  "max_abs_error": 0.344,
+  "share_in_range": "11/16",
+  "naive_median_abs_error": 0.592,
+  "measured_on_busy_machine": 0,
+  "by_set": {
+   "fix_orig": {
+    "jobs": 8,
+    "measured": 8,
+    "median_abs_error": 0.066,
+    "max_abs_error": 0.098,
+    "share_in_range": "8/8",
+    "naive_median_abs_error": 0.669,
+    "measured_on_busy_machine": 0
+   },
+   "fix_workers": {
+    "jobs": 8,
+    "measured": 8,
+    "median_abs_error": 0.178,
+    "max_abs_error": 0.344,
+    "share_in_range": "3/8",
+    "naive_median_abs_error": 0.495,
+    "measured_on_busy_machine": 0
+   }
+  },
+  "targets": "median error <= 20%, >= 70% of actual runtimes inside the predicted range"
+ },
+ "rows": [
+  {
+   "name": "fix_blood_r18_orig_seed1",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 11959,
+   "epochs": 20,
+   "subset_share": 0.4181,
+   "profile_wall_s": 21.31,
+   "startup_s": 13.625,
+   "throughput": 2214.0318032375862,
+   "actual_s": 130.2,
+   "full_exit_code": 0,
+   "pred_low_s": 103.3,
+   "pred_point_s": 121.7,
+   "pred_high_s": 140.0,
+   "rel_error": -0.065,
+   "in_range": true,
+   "naive_pred_s": 51.0,
+   "naive_rel_error": -0.608,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 37,
+    "mean_util_pct": 22.6,
+    "median_util_pct": 29.0,
+    "peak_mem_mb": 1422.0,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 46.1
+   },
+   "power_source": "measured: mean GPU power 46.1 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9748831775700935,
+    "epochs": 20
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1879 items=239125",
+    "[preflight] step=1880 items=239180",
+    "epoch 20/20 loss=0.0208 val_acc=0.9749 elapsed=119s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_blood_r18_orig_seed2",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 11959,
+   "epochs": 20,
+   "subset_share": 0.4181,
+   "profile_wall_s": 18.03,
+   "startup_s": 10.172,
+   "throughput": 2184.600017998655,
+   "actual_s": 128.0,
+   "full_exit_code": 0,
+   "pred_low_s": 101.9,
+   "pred_point_s": 119.5,
+   "pred_high_s": 137.5,
+   "rel_error": -0.066,
+   "in_range": true,
+   "naive_pred_s": 43.1,
+   "naive_rel_error": -0.663,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 38,
+    "mean_util_pct": 22.2,
+    "median_util_pct": 28.0,
+    "peak_mem_mb": 1422.25,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 43.7
+   },
+   "power_source": "measured: mean GPU power 43.7 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9883177570093458,
+    "epochs": 20
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1879 items=239125",
+    "[preflight] step=1880 items=239180",
+    "epoch 20/20 loss=0.0042 val_acc=0.9883 elapsed=118s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_derma_r18_orig_seed1",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 7007,
+   "epochs": 30,
+   "subset_share": 0.4757,
+   "profile_wall_s": 18.26,
+   "startup_s": 13.126,
+   "throughput": 2234.5389880545117,
+   "actual_s": 118.3,
+   "full_exit_code": 0,
+   "pred_low_s": 91.1,
+   "pred_point_s": 107.3,
+   "pred_high_s": 123.1,
+   "rel_error": -0.094,
+   "in_range": true,
+   "naive_pred_s": 38.4,
+   "naive_rel_error": -0.676,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 25,
+    "mean_util_pct": 20.0,
+    "median_util_pct": 26.0,
+    "peak_mem_mb": 1418.0625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 44.0
+   },
+   "power_source": "measured: mean GPU power 44.0 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.7607178464606181,
+    "epochs": 30
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1649 items=210115",
+    "[preflight] step=1650 items=210210",
+    "epoch 30/30 loss=0.1688 val_acc=0.7607 elapsed=108s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_derma_r18_orig_seed2",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 7007,
+   "epochs": 30,
+   "subset_share": 0.4757,
+   "profile_wall_s": 17.19,
+   "startup_s": 11.43,
+   "throughput": 1902.6936872731055,
+   "actual_s": 130.7,
+   "full_exit_code": 0,
+   "pred_low_s": 103.7,
+   "pred_point_s": 122.0,
+   "pred_high_s": 140.0,
+   "rel_error": -0.066,
+   "in_range": true,
+   "naive_pred_s": 36.1,
+   "naive_rel_error": -0.724,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 28,
+    "mean_util_pct": 16.6,
+    "median_util_pct": 18.0,
+    "peak_mem_mb": 1418.875,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 43.6
+   },
+   "power_source": "measured: mean GPU power 43.6 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.7666999002991027,
+    "epochs": 30
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1649 items=210115",
+    "[preflight] step=1650 items=210210",
+    "epoch 30/30 loss=0.0602 val_acc=0.7667 elapsed=119s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_organa_r18_orig_seed1",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 34561,
+   "epochs": 10,
+   "subset_share": 0.2893,
+   "profile_wall_s": 32.65,
+   "startup_s": 14.444,
+   "throughput": 2360.1430970423285,
+   "actual_s": 170.3,
+   "full_exit_code": 0,
+   "pred_low_s": 136.8,
+   "pred_point_s": 160.9,
+   "pred_high_s": 185.0,
+   "rel_error": -0.055,
+   "in_range": true,
+   "naive_pred_s": 112.8,
+   "naive_rel_error": -0.337,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 87,
+    "mean_util_pct": 24.3,
+    "median_util_pct": 31.0,
+    "peak_mem_mb": 1532.9375,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 43.0
+   },
+   "power_source": "measured: mean GPU power 43.0 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_overrequested",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "low",
+     "title": "Memory requested but unused"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.8969342166076105,
+    "epochs": 10
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1359 items=345609",
+    "[preflight] step=1360 items=345610",
+    "epoch 10/10 loss=7.8306 val_acc=0.8969 elapsed=159s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_organa_r18_orig_seed2",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 34561,
+   "epochs": 10,
+   "subset_share": 0.2893,
+   "profile_wall_s": 35.45,
+   "startup_s": 17.674,
+   "throughput": 2438.278094952204,
+   "actual_s": 168.6,
+   "full_exit_code": 0,
+   "pred_low_s": 135.4,
+   "pred_point_s": 159.5,
+   "pred_high_s": 183.2,
+   "rel_error": -0.054,
+   "in_range": true,
+   "naive_pred_s": 122.5,
+   "naive_rel_error": -0.273,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 87,
+    "mean_util_pct": 23.7,
+    "median_util_pct": 29.0,
+    "peak_mem_mb": 1532.0,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 45.5
+   },
+   "power_source": "measured: mean GPU power 45.5 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_overrequested",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "low",
+     "title": "Memory requested but unused"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.8936989678015714,
+    "epochs": 10
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1359 items=345609",
+    "[preflight] step=1360 items=345610",
+    "epoch 10/10 loss=3.7433 val_acc=0.8937 elapsed=157s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_path_r18_orig_seed1",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 30000,
+   "total_items": 89996,
+   "epochs": 5,
+   "subset_share": 0.0667,
+   "profile_wall_s": 39.13,
+   "startup_s": 21.722,
+   "throughput": 2311.3714121649946,
+   "actual_s": 239.9,
+   "full_exit_code": 0,
+   "pred_low_s": 184.0,
+   "pred_point_s": 216.4,
+   "pred_high_s": 248.8,
+   "rel_error": -0.098,
+   "in_range": true,
+   "naive_pred_s": 586.9,
+   "naive_rel_error": 1.447,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 85,
+    "mean_util_pct": 26.1,
+    "median_util_pct": 31.0,
+    "peak_mem_mb": 1421.0,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 49.6
+   },
+   "power_source": "measured: mean GPU power 49.6 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_overrequested",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "low",
+     "title": "Memory requested but unused"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9784086365453818,
+    "epochs": 5
+   },
+   "full_stdout_tail": [
+    "[preflight] step=3519 items=449968",
+    "[preflight] step=3520 items=449980",
+    "epoch 5/5 loss=0.0020 val_acc=0.9784 elapsed=221s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_path_r18_orig_seed2",
+   "set": "fix_orig",
+   "kind": "data-loading",
+   "subset": 30000,
+   "total_items": 89996,
+   "epochs": 5,
+   "subset_share": 0.0667,
+   "profile_wall_s": 38.9,
+   "startup_s": 20.376,
+   "throughput": 2140.7479118375136,
+   "actual_s": 237.1,
+   "full_exit_code": 0,
+   "pred_low_s": 195.8,
+   "pred_point_s": 230.4,
+   "pred_high_s": 265.3,
+   "rel_error": -0.028,
+   "in_range": true,
+   "naive_pred_s": 583.5,
+   "naive_rel_error": 1.461,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 91,
+    "mean_util_pct": 24.5,
+    "median_util_pct": 27.0,
+    "peak_mem_mb": 1420.75,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 48.0
+   },
+   "power_source": "measured: mean GPU power 48.0 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_overrequested",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "low",
+     "title": "Memory requested but unused"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9613154738104758,
+    "epochs": 5
+   },
+   "full_stdout_tail": [
+    "[preflight] step=3519 items=449968",
+    "[preflight] step=3520 items=449980",
+    "epoch 5/5 loss=0.4432 val_acc=0.9613 elapsed=217s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_blood_r18_workers4_seed1",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 11959,
+   "epochs": 20,
+   "subset_share": 0.4181,
+   "profile_wall_s": 21.07,
+   "startup_s": 16.763,
+   "throughput": 5557.192220961815,
+   "actual_s": 73.4,
+   "full_exit_code": 0,
+   "pred_low_s": 41.8,
+   "pred_point_s": 59.8,
+   "pred_high_s": 77.8,
+   "rel_error": -0.186,
+   "in_range": true,
+   "naive_pred_s": 50.4,
+   "naive_rel_error": -0.313,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 21,
+    "mean_util_pct": 40.7,
+    "median_util_pct": 24.0,
+    "peak_mem_mb": 1422.875,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 52.1
+   },
+   "power_source": "measured: mean GPU power 52.1 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9742990654205608,
+    "epochs": 20
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1879 items=239125",
+    "[preflight] step=1880 items=239180",
+    "epoch 20/20 loss=0.0040 val_acc=0.9743 elapsed=62s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_blood_r18_workers4_seed2",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 11959,
+   "epochs": 20,
+   "subset_share": 0.4181,
+   "profile_wall_s": 15.49,
+   "startup_s": 11.151,
+   "throughput": 5532.100381209836,
+   "actual_s": 71.5,
+   "full_exit_code": 0,
+   "pred_low_s": 38.2,
+   "pred_point_s": 54.4,
+   "pred_high_s": 70.6,
+   "rel_error": -0.24,
+   "in_range": false,
+   "naive_pred_s": 37.0,
+   "naive_rel_error": -0.482,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 21,
+    "mean_util_pct": 42.2,
+    "median_util_pct": 22.0,
+    "peak_mem_mb": 1422.625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 54.5
+   },
+   "power_source": "measured: mean GPU power 54.5 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.9853971962616822,
+    "epochs": 20
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1879 items=239125",
+    "[preflight] step=1880 items=239180",
+    "epoch 20/20 loss=0.0299 val_acc=0.9854 elapsed=61s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_derma_r18_workers4_seed1",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 7007,
+   "epochs": 30,
+   "subset_share": 0.4757,
+   "profile_wall_s": 17.27,
+   "startup_s": 13.625,
+   "throughput": 5449.69627913444,
+   "actual_s": 73.8,
+   "full_exit_code": 0,
+   "pred_low_s": 36.4,
+   "pred_point_s": 52.2,
+   "pred_high_s": 67.7,
+   "rel_error": -0.293,
+   "in_range": false,
+   "naive_pred_s": 36.3,
+   "naive_rel_error": -0.508,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 17,
+    "mean_util_pct": 30.8,
+    "median_util_pct": 3.0,
+    "peak_mem_mb": 1418.625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 46.8
+   },
+   "power_source": "measured: mean GPU power 46.8 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.8015952143569293,
+    "epochs": 30
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1649 items=210115",
+    "[preflight] step=1650 items=210210",
+    "epoch 30/30 loss=0.0702 val_acc=0.8016 elapsed=63s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_derma_r18_workers4_seed2",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 7007,
+   "epochs": 30,
+   "subset_share": 0.4757,
+   "profile_wall_s": 15.4,
+   "startup_s": 12.082,
+   "throughput": 5548.615493791281,
+   "actual_s": 76.3,
+   "full_exit_code": 0,
+   "pred_low_s": 35.0,
+   "pred_point_s": 50.0,
+   "pred_high_s": 64.8,
+   "rel_error": -0.344,
+   "in_range": false,
+   "naive_pred_s": 32.4,
+   "naive_rel_error": -0.576,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 16,
+    "mean_util_pct": 35.1,
+    "median_util_pct": 9.0,
+    "peak_mem_mb": 1418.0625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 48.3
+   },
+   "power_source": "measured: mean GPU power 48.3 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "dataloader_bound",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "GPU waits on CPU-side data loading"
+    },
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.7706879361914257,
+    "epochs": 30
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1649 items=210115",
+    "[preflight] step=1650 items=210210",
+    "epoch 30/30 loss=0.1809 val_acc=0.7707 elapsed=65s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_organa_r18_workers4_seed1",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 34561,
+   "epochs": 10,
+   "subset_share": 0.2893,
+   "profile_wall_s": 20.51,
+   "startup_s": 13.395,
+   "throughput": 7439.252097152447,
+   "actual_s": 69.3,
+   "full_exit_code": 0,
+   "pred_low_s": 50.8,
+   "pred_point_s": 59.8,
+   "pred_high_s": 68.8,
+   "rel_error": -0.137,
+   "in_range": false,
+   "naive_pred_s": 70.9,
+   "naive_rel_error": 0.023,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 34,
+    "mean_util_pct": 63.0,
+    "median_util_pct": 94.0,
+    "peak_mem_mb": 1532.25,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 59.8
+   },
+   "power_source": "measured: mean GPU power 59.8 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    },
+    {
+     "id": "no_mixed_precision",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Compute-bound in full precision"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.8815282699121861,
+    "epochs": 10
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1359 items=345609",
+    "[preflight] step=1360 items=345610",
+    "epoch 10/10 loss=7.0034 val_acc=0.8815 elapsed=59s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_organa_r18_workers4_seed2",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 100000,
+   "total_items": 34561,
+   "epochs": 10,
+   "subset_share": 0.2893,
+   "profile_wall_s": 18.29,
+   "startup_s": 10.766,
+   "throughput": 7175.517258970877,
+   "actual_s": 71.2,
+   "full_exit_code": 0,
+   "pred_low_s": 50.0,
+   "pred_point_s": 59.0,
+   "pred_high_s": 67.7,
+   "rel_error": -0.171,
+   "in_range": false,
+   "naive_pred_s": 63.2,
+   "naive_rel_error": -0.113,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 36,
+    "mean_util_pct": 62.1,
+    "median_util_pct": 93.5,
+    "peak_mem_mb": 1532.0625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 61.1
+   },
+   "power_source": "measured: mean GPU power 61.1 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    },
+    {
+     "id": "no_mixed_precision",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Compute-bound in full precision"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.8992451086119242,
+    "epochs": 10
+   },
+   "full_stdout_tail": [
+    "[preflight] step=1359 items=345609",
+    "[preflight] step=1360 items=345610",
+    "epoch 10/10 loss=8.4408 val_acc=0.8992 elapsed=60s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_path_r18_workers4_seed1",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 30000,
+   "total_items": 89996,
+   "epochs": 5,
+   "subset_share": 0.0667,
+   "profile_wall_s": 29.42,
+   "startup_s": 21.269,
+   "throughput": 5726.123492546472,
+   "actual_s": 104.8,
+   "full_exit_code": 0,
+   "pred_low_s": 85.0,
+   "pred_point_s": 99.7,
+   "pred_high_s": 114.8,
+   "rel_error": -0.048,
+   "in_range": true,
+   "naive_pred_s": 441.3,
+   "naive_rel_error": 3.212,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 40,
+    "mean_util_pct": 56.5,
+    "median_util_pct": 81.5,
+    "peak_mem_mb": 1420.0625,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 59.8
+   },
+   "power_source": "measured: mean GPU power 59.8 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.6867253098760496,
+    "epochs": 5
+   },
+   "full_stdout_tail": [
+    "[preflight] step=3519 items=449968",
+    "[preflight] step=3520 items=449980",
+    "epoch 5/5 loss=2.9095 val_acc=0.6867 elapsed=86s"
+   ],
+   "full_stderr_tail": null
+  },
+  {
+   "name": "fix_path_r18_workers4_seed2",
+   "set": "fix_workers",
+   "kind": "data-loading",
+   "subset": 30000,
+   "total_items": 89996,
+   "epochs": 5,
+   "subset_share": 0.0667,
+   "profile_wall_s": 29.28,
+   "startup_s": 21.305,
+   "throughput": 5577.425668223912,
+   "actual_s": 107.3,
+   "full_exit_code": 0,
+   "pred_low_s": 86.8,
+   "pred_point_s": 101.9,
+   "pred_high_s": 117.4,
+   "rel_error": -0.051,
+   "in_range": true,
+   "naive_pred_s": 439.2,
+   "naive_rel_error": 3.091,
+   "load_before": 0.0,
+   "load_after": 0.0,
+   "busy_machine": false,
+   "gpu_telemetry": {
+    "adapter": "nvml",
+    "measured": true,
+    "n_samples": 37,
+    "mean_util_pct": 59.8,
+    "median_util_pct": 84.0,
+    "peak_mem_mb": 1419.8125,
+    "mem_total_mb": 23034.0,
+    "n_gpus": 1,
+    "mean_power_w": 60.9
+   },
+   "power_source": "measured: mean GPU power 60.9 W from the nvml adapter",
+   "findings": [
+    {
+     "id": "oversized_gpu",
+     "risk": "safe",
+     "label": "Safe fix: results stay the same",
+     "confidence": "high",
+     "title": "Job may fit on a smaller GPU or a MIG slice"
+    },
+    {
+     "id": "memory_headroom",
+     "risk": "may_change_results",
+     "label": "May change results: check before using",
+     "confidence": "high",
+     "title": "Room for a larger batch"
+    }
+   ],
+   "job_metrics": {
+    "val_acc": 0.6503398640543783,
+    "epochs": 5
+   },
+   "full_stdout_tail": [
+    "[preflight] step=3519 items=449968",
+    "[preflight] step=3520 items=449980",
+    "epoch 5/5 loss=1.2407 val_acc=0.6503 elapsed=89s"
+   ],
+   "full_stderr_tail": null
+  }
+ ]
+}

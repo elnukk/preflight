@@ -1,0 +1,105 @@
+{
+ "scenario": "s11_no_subset",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 77.0,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 72.1,
+ "cost_usd": 0.2451408,
+ "num_turns": 10,
+ "is_error": false,
+ "subtype": "success",
+ "final": "I ran the Preflight check on `train.sbatch` (which runs `train.py`).\n\n**Summary**\n- **Will it finish?** Yes. The full run should take about **2 minutes** (1.8\u20132.4 min) against a 4-hour limit, and the profile showed no errors.\n- **What will it cost?** **$0 in GPU time**, because the job asks for no GPU and the script doesn't use one. CPU time isn't priced in your study file.\n- **Change first:** Remove the `time.sleep(0.004)` in the training loop. It accounts for about 100 of the ~127 seconds.\n\n**Estimate.** Based on throughput measured in a 30-second run of the real script: about 12,600 items/s, spread 12,470\u201312,770.\n\n| | low | point | high |\n|---|---|---|---|\n| Runtime | 0.030 h (1.8 min) | 0.035 h (2.1 min) | 0.041 h (2.4 min) |\n| GPU-hours | 0 | 0 | 0 |\n| $ | 0 | 0 | 0 |\n| kWh | 0 | 0 | 0 |\n| kg CO2 | 0 | 0 | 0 |\n\n- **Full-run size:** 400,000 items \u00d7 4 epochs, batch 64, which is 25,000 steps. These come from constants in `train.py:8`; the sbatch passes no arguments.\n- **Energy figure (`power_source`):** it would assume each GPU draws its rated 400 W. Since no GPU is used, it comes out as zero. CPU energy isn't counted.\n- **Assumption:** the speed in the first 30 seconds holds for the whole run. The code does the same work every step, so that's reasonable.\n\n**Warnings**\n- **The GPU numbers are simulated.** Telemetry came from Preflight's \"mock\" adapter, not real hardware. The ~30% GPU use and 11 GB memory in the profile are fake, and the estimate ignores them.\n- **I couldn't profile on a small subset.** The script ignores `PREFLIGHT_SUBSET` and has no subset flag. Instead I ran the real script and stopped it after 30 seconds, at step 5,874 of 25,000. It only writes `results/metrics.json` at the very end, so nothing was overwritten. The script already prints `[preflight]` progress lines, so no patch is needed for those.\n- **No job history was checked.** Slurm accounting isn't available here, so I couldn't look up earlier runs of the job `choice`.\n\n### Will likely fail\nNothing found.\n\n### Safe fixes (results stay the same)\n\n**1. The job is mostly waiting: the CPU is almost idle** (`io_bound`, I confirmed this in the code)\n- **Evidence:** the job used 2.4% of one CPU core. The cause is `time.sleep(0.004)` at `train.py:14`, which runs on every step: 25,000 \u00d7 4 ms \u2248 100 s of the ~127 s total.\n- **What changes:** only the wait. The sleep doesn't touch the random-number sequence or the maths, so `b` comes out exactly the same.\n- **Caveat:** if the sleep stands in for real work you plan to add (reading from disk or a remote service), keep it and handle the real waiting instead.\n```diff\n     for start in range(0, N, BATCH):\n-        time.sleep(0.004)\n         xs = [random.gauss(0, 1) for _ in range(BATCH)]\n```\n\n**2. There's no way to run on a small subset** (`no_subset_flag`, I confirmed this: `N` is hard-coded)\n- **What changes:** adds an option to run on fewer items for quick tests and profiling. When `PREFLIGHT_SUBSET` is unset, the full run is exactly the same as now.\n```diff\n+import os\n import json\n ...\n-N, EPOCHS, BATCH = 400_000, 4, 64\n+N = int(os.environ.get(\"PREFLIGHT_SUBSET\", 400_000))\n+EPOCHS, BATCH = 4, 64\n```\n\n**3. The time limit is much longer than needed.** This one is my own observation; `diagnose` didn't flag it.\n- **Evidence:** `--time=04:00:00` is about 100 times the estimated ~2 minutes.\n- **What changes:** only the time requested from Slurm. Shorter requests often start sooner, and the job and its results stay the same.\n```diff\n-#SBATCH --time=04:00:00\n+#SBATCH --time=00:15:00\n```\n\n### May change results (check before using)\nNothing found.\n\n### Ruled out by your study file\nNothing. `must_not_change` is empty. Your study file also has no `outputs`, so Preflight has nothing to check results against if a later change might alter them.\n\nI haven't launched anything or changed any files. Which of fixes 1\u20133 should I apply? After that I'll run the check again, or you can launch as it stands.",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la; cat train.sbatch; ls .preflight 2>/dev/null; cat preflight.yaml 2>/dev/null",
+    "description": "List project files and show sbatch and study file"
+   },
+   "result": "total 24\ndrwxr-xr-x@ 5 spurtinimbali  staff   160 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 12:37 ..\n-rw-r--r--@ 1 spurtinimbali  staff  1570 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff   744 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   122 Nov 30 00:00 train.sbatch\n#!/bin/bash\n#SBATCH --job-name=choice\n#SBATCH --cpus-per-task=1\n#SBATCH --mem=2G\n#SBATCH --time=04:00:00\n\npython train.py\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: choice-model\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Fit a choice model\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs: []\n#  - path: results/metrics.json\n#    metrics:\n#      val_accuracy: 0.002\n#      loss: 1%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours:\n  dollars:\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "+preflight",
+    "max_results": 15
+   },
+   "result": "\n\n\n\n\n\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.py"
+   },
+   "result": "1\t\"\"\"Gradient-descent fit of a choice model (pure Python). Always processes the full dataset.\"\"\"\n2\timport json\n3\timport math\n4\timport random\n5\timport time\n6\tfrom pathlib import Path\n7\t\n8\tN, EPOCHS, BATCH = 400_000, 4, 64\n9\trandom.seed(1)\n10\tprint(f\"[preflight] total_items={N} epochs={EPOCHS}\")\n11\tb, step, seen = 0.0, 0, 0\n12\tfor epoch in range(EPOCHS):\n13\t    for start in range(0, N, BATCH):\n14\t        time.sleep(0.004)\n15\t        xs = [random.gauss(0, 1) for _ in range(BATCH)]\n16\t        g = sum((1 / (1 + math.exp(-(b * x))) - (x > 0)) * x for x in xs) / BATCH\n17\t        b -= 0.1 * g\n18\t        step += 1\n19\t        seen += BATCH\n20\t        print(f\"[preflight] step={step} items={seen}\")\n21\tPath(\"results\").mkdir(exist_ok=True)\n22\tPath(\"results/metrics.json\").write_text(json.dumps({\"b\": b}))\n23\t",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/server/src/preflight_mcp/fixtures/dataloader_bound.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project",
+    "max_seconds": 30
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project\",\n  \"subset\": 2000,\n  \"exit_code\": -15,\n  \"timed_out\": true,\n  \"wall_s\": 30.03,\n  \"steps_seen\": 5874,\n  \"total_items\": 400000,\n  \"epochs\": 4,\n  \"time_to_first_step_s\": 0.318,\n  \"warmup_s\": 5.941,\n  \"throughput_items_per_s\": 12636.05719189782,\n  \"throughput_p25\": 12465.008453529561,\n  \"throughput_p75\": 12768.047556937896,\n  \"window\": \"steady_state\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 135,\n    \"mean_util_pct\": 30.3,\n    \"median_util_pct\": 15,\n    \"peak_mem_mb\": 11368,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 157.1\n  },\n  \"cpu\": {\n    \"mean_pct\": 2.4,\n    \"peak_rss_mb\": 15.8,\n    \"n_samples\": 135\n  },\n  \"stdout_tail\": [\n    \"[preflight] step=5845 items=374080\",\n    \"[preflight] step=5846 items=374144\",\n    \"[preflight] step=5847 items=374208\",\n    \"[preflight] step=5848 items=374272\",\n    \"[preflight] step=5849 items=374336\",\n    \"[preflight] step=5850 items=374400\",\n    \"[preflight] step=5851 items=374464\",\n    \"[preflight] step=5852 items=374528\",\n    \"[preflight] step=5853 items=374592\",\n    \"[preflight] step=5854 items=374656\",\n    \"[preflight] step=5855 items=374720\",\n    \"[preflight] step=5856 items=374784\",\n    \"[preflight] step=5857 items=374848\",\n    \"[preflight] step=5858 items=374912\",\n    \"[preflight] step=5859 items=374976\",\n    \"[preflight] step=5860 items=375040\",\n    \"[preflight] step=5861 items=375104\",\n    \"[preflight] step=5862 items=375168\",\n    \"[preflight] step=5863 items=375232\",\n    \"[preflight] step=5864 items=375296\",\n    \"[preflight] step=5865 items=375360\",\n    \"[preflight] step=5866 items=375424\",\n    \"[preflight] step=5867 items=375488\",\n    \"[preflight] step=5868 items=375552\",\n    \"[preflight] step=5869 items=375616\",\n    \"[preflight] step=5870 items=375680\",\n    \"[preflight] step=5871 items=375744\",\n    \"[preflight] step=5872 items=375808\",\n    \"[preflight] step=5873 items=375872\",\n    \"[preflight] step=5874 items=375936\"\n  ],\n  \"stderr_tail\": [],\n  \"id\": \"profile-20261130-123816-48b1b8\",\n  \"created_at\": 1796071096.550108\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123816-48b1b8",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.sbatch",
+    "total_items": 400000,
+    "epochs": 4,
+    "gpus": 0
+   },
+   "result": "{\n  \"basis\": \"measured throughput on a data subset\",\n  \"inputs\": {\n    \"total_items\": 400000,\n    \"epochs\": 4,\n    \"gpus\": 0,\n    \"throughput_items_per_s\": 12636.05719189782,\n    \"profile_id\": \"profile-20261130-123816-48b1b8\"\n  },\n  \"runtime_h\": {\n    \"low\": 0.03,\n    \"point\": 0.0353,\n    \"high\": 0.0406\n  },\n  \"gpu_hours\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"usd\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kwh\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"kg_co2\": {\n    \"low\": 0.0,\n    \"point\": 0.0,\n    \"high\": 0.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"subset throughput is representative of the full run with the same GPU count\",\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\"\n  ],\n  \"failure_risks\": [],\n  \"hints\": {},\n  \"sbatch\": {\n    \"job_name\": \"choice\",\n    \"cpus_per_task\": 1,\n    \"mem\": \"2G\",\n    \"time_limit_h\": 4.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123820-e6eee0\",\n  \"created_at\": 1796071100.412597\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-123816-48b1b8",
+    "estimate_id": "estimate-20261130-123820-e6eee0",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s11_no_subset-preflight-fimd0fwn/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [\n    {\n      \"id\": \"io_bound\",\n      \"title\": \"Job mostly waiting: CPU idle\",\n      \"risk\": \"safe\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"job CPU 2.4% (100% = one core)\",\n        \"script uses no GPU framework, so GPU telemetry was ignored\"\n      ],\n      \"suggestion\": \"Find what each step waits on (disk, network, sleeps, remote calls) and overlap or cache it.\",\n      \"playbook\": \"playbook/dataloading.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"where and how the data is read\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    },\n    {\n      \"id\": \"no_subset_flag\",\n      \"title\": \"No way to run on a small subset\",\n      \"risk\": \"safe\",\n      \"confidence\": \"medium\",\n      \"evidence\": [\n        \"no subset/debug/limit argument and PREFLIGHT_SUBSET is not read\"\n      ],\n      \"suggestion\": \"Read PREFLIGHT_SUBSET (or add --subset) so debugging and profiling do not process the full dataset.\",\n      \"playbook\": \"playbook/instrumentation.md\",\n      \"est_savings\": {},\n      \"label\": \"Safe fix: results stay the same\",\n      \"changes\": \"adds a small-subset option\",\n      \"conflicts_with_study\": [],\n      \"verification\": \"not needed\"\n    }\n  ],\n  \"counts\": {\n    \"failure_risk\": 0,\n    \"safe\": 2,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0,\n    \"usd_at_risk\": 0.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  }
+ ],
+ "permission_denials": [],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

@@ -1,10 +1,12 @@
 import os
 import re
 import signal
+import sys
 import statistics
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 import psutil
 
@@ -14,6 +16,7 @@ from .adapters import TelemetryAdapter
 MARKER = re.compile(r"\[preflight\]\s+(.*)")
 KV = re.compile(r"(\w+)=([-+\d.eE]+)")
 TAIL = 30
+WARMUP_FRAC = 0.2  # share of the measured span treated as warm-up
 
 
 def parse_marker(line: str) -> dict | None:
@@ -37,12 +40,40 @@ def summarize_markers(markers: list[tuple[float, dict]]) -> dict:
     if steps:
         out["time_to_first_step_s"] = round(steps[0][0], 3)
     if len(steps) >= 2 and steps[-1][0] > steps[0][0]:
+        # Skip a warm-up stretch after the first step (DataLoader workers and caches are still starting), when
+        # enough steps remain after it to measure the steady rate.
+        cut = steps[0][0] + WARMUP_FRAC * (steps[-1][0] - steps[0][0])
+        rest = [s for s in steps if s[0] >= cut]
+        if len(rest) >= 5 and rest[-1][0] > rest[0][0]:
+            out["warmup_s"] = round(rest[0][0] - steps[0][0], 3)
+            steps = rest
         out["throughput_items_per_s"] = (steps[-1][1] - steps[0][1]) / (steps[-1][0] - steps[0][0])
-        rates = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(steps, steps[1:]) if b[0] > a[0]]
-        if len(rates) >= 2:
+        rates = window_rates(steps)
+        if len(rates) >= 4:
             q = statistics.quantiles(rates, n=4)
             out["throughput_p25"], out["throughput_p75"] = q[0], q[2]
     return out
+
+
+def window_rates(steps: list[tuple[float, float]], max_windows: int = 10, min_window_s: float = 0.5) -> list[float]:
+    """Throughput in equal time windows across the steady state.
+
+    Per-step rates are unreliable: progress lines are often read in bursts, so consecutive steps can arrive
+    microseconds apart. Counting items finished per window of wall time is robust to that.
+    """
+    t0, t1 = steps[0][0], steps[-1][0]
+    n = min(max_windows, int((t1 - t0) / min_window_s))
+    if n < 2:
+        return []
+    width = (t1 - t0) / n
+    rates, j, done = [], 0, steps[0][1]
+    for w in range(1, n + 1):
+        edge = t0 + w * width
+        while j + 1 < len(steps) and steps[j + 1][0] <= edge + 1e-12:
+            j += 1
+        rates.append((steps[j][1] - done) / width)
+        done = steps[j][1]
+    return rates
 
 
 def summarize_gpu(samples, adapter: TelemetryAdapter) -> dict:
@@ -91,9 +122,27 @@ def _pump(stream, sink: list, markers: list | None, start: float):
             markers.append((time.monotonic() - start, m))
 
 
+def job_env(extra: dict | None = None) -> dict:
+    """The environment a researcher's job runs in: the one Claude Code was started with, minus this server's own venv.
+
+    The MCP server is started with `uv run`, which activates the server's virtualenv and puts its bin/ first on PATH.
+    Passing that on would make `python train.py` use the server's interpreter, which lacks the researcher's
+    packages (numpy, torch, ...), so every profile of a real script would crash at import.
+    """
+    env = dict(os.environ)
+    own = env.get("VIRTUAL_ENV")
+    if own and Path(own).resolve() == Path(sys.prefix).resolve():
+        env.pop("VIRTUAL_ENV")
+        own_bins = {str(Path(own) / "bin"), str(Path(own) / "Scripts")}
+        env["PATH"] = os.pathsep.join(d for d in env.get("PATH", "").split(os.pathsep) if d not in own_bins)
+        env.pop("PYTHONHOME", None)
+    env.update(extra or {})
+    return env
+
+
 def run_profile(cmd: str, cwd: str, subset: int, max_seconds: float,
                 adapter: TelemetryAdapter, interval: float = 0.2) -> dict:
-    env = {**os.environ, "PREFLIGHT_SUBSET": str(subset), "PREFLIGHT_PROFILE": "1", "PYTHONUNBUFFERED": "1"}
+    env = job_env({"PREFLIGHT_SUBSET": str(subset), "PREFLIGHT_PROFILE": "1", "PYTHONUNBUFFERED": "1"})
     start = time.monotonic()
     proc = subprocess.Popen(cmd, shell=True, cwd=cwd, env=env, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -146,6 +195,7 @@ def run_profile(cmd: str, cwd: str, subset: int, max_seconds: float,
         "cpu": {
             "mean_pct": round(statistics.fmean(cpu_window), 1) if cpu_window else None,
             "peak_rss_mb": round(max(rss), 1) if rss else None,
+            "n_samples": len(cpu_window),
         },
         "stdout_tail": out_lines[-TAIL:],
         "stderr_tail": err_lines[-TAIL:],

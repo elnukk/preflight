@@ -1,0 +1,12 @@
+{
+  "repo": "CIA-Oceanix/4dvarnet-core",
+  "sbatch_path": "main.slurm",
+  "script_path": "hydra_main.py",
+  "commit_sha": "1c36c66b0419d4b5acb4f1410887c07ac41bd0b1",
+  "sbatch_url": "https://github.com/CIA-Oceanix/4dvarnet-core/blob/1c36c66b0419d4b5acb4f1410887c07ac41bd0b1/main.slurm",
+  "script_url": "https://github.com/CIA-Oceanix/4dvarnet-core/blob/1c36c66b0419d4b5acb4f1410887c07ac41bd0b1/hydra_main.py",
+  "license": "NOASSERTION",
+  "stars": 30,
+  "field": "physics",
+  "launch_line": "srun python hydra_main.py xp=stoch_En4DVar_osse_gf file_paths=jz_osse entrypoint=run entrypoint.max_epochs=3"
+}

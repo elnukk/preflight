@@ -1,0 +1,12 @@
+{
+  "repo": "MarRoth93/resting_prediction",
+  "sbatch_path": "slurm_scripts/03_extract_features_job.sh",
+  "script_path": "src/data/prepare_features.py",
+  "commit_sha": "9b1797adafd4ab585d9dae896ce4458444401952",
+  "sbatch_url": "https://github.com/MarRoth93/resting_prediction/blob/9b1797adafd4ab585d9dae896ce4458444401952/slurm_scripts/03_extract_features_job.sh",
+  "script_url": "https://github.com/MarRoth93/resting_prediction/blob/9b1797adafd4ab585d9dae896ce4458444401952/src/data/prepare_features.py",
+  "license": null,
+  "stars": 1,
+  "field": "neuro",
+  "launch_line": "python -u -m src.data.prepare_features \\"
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "PlasmaControl/TearingModeSurvival",
+  "sbatch_path": "job2.slurm",
+  "script_path": "train_survival_study.py",
+  "commit_sha": "fb63932ea0e9da5148255e5e8fe5058528c2fd24",
+  "sbatch_url": "https://github.com/PlasmaControl/TearingModeSurvival/blob/fb63932ea0e9da5148255e5e8fe5058528c2fd24/job2.slurm",
+  "script_url": "https://github.com/PlasmaControl/TearingModeSurvival/blob/fb63932ea0e9da5148255e5e8fe5058528c2fd24/train_survival_study.py",
+  "license": null,
+  "stars": 2,
+  "field": "physics",
+  "launch_line": "python train_survival_study.py"
+}

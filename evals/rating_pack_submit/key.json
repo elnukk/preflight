@@ -1,0 +1,12 @@
+{
+ "S01": "s06_crash_missing_file__baseline",
+ "S02": "s05_slow_startup_features__baseline",
+ "S03": "s06_crash_missing_file__preflight",
+ "S04": "s14_clean_gpu__preflight",
+ "S05": "s13_clean_cpu__preflight",
+ "S06": "s14_clean_gpu__baseline",
+ "S07": "s01_time_limit_short__baseline",
+ "S08": "s13_clean_cpu__baseline",
+ "S09": "s04_no_checkpoint_long__preflight",
+ "S10": "s05_slow_startup_features__preflight"
+}

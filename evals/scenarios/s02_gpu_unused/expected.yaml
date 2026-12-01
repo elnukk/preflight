@@ -1,0 +1,13 @@
+planted:
+- gpu_requested_unused
+forbidden:
+- time_limit_too_short
+- profile_failed
+- over_budget
+full_run:
+  total_items: 300000
+  epochs: 2
+  gpus: 1
+description: The sbatch file requests a GPU but the script is pure Python and never uses one.
+trace: null
+fake_sacct: false

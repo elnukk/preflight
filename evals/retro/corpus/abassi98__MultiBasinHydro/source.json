@@ -1,0 +1,12 @@
+{
+  "repo": "abassi98/MultiBasinHydro",
+  "sbatch_path": "jobs/job_extract_features.sh",
+  "script_path": "src/extract_features.py",
+  "commit_sha": "af347e26d6911f0403125ec49385b480ce390cbc",
+  "sbatch_url": "https://github.com/abassi98/MultiBasinHydro/blob/af347e26d6911f0403125ec49385b480ce390cbc/jobs/job_extract_features.sh",
+  "script_url": "https://github.com/abassi98/MultiBasinHydro/blob/af347e26d6911f0403125ec49385b480ce390cbc/src/extract_features.py",
+  "license": null,
+  "stars": 1,
+  "field": "physics",
+  "launch_line": "python3 ../src/extract_features.py"
+}

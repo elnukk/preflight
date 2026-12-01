@@ -1,0 +1,29 @@
+description: Features from the frozen backbone are recomputed for every batch of every epoch.
+tolerances:
+  val_acc: 0.002
+  val_loss: 0.002
+protected_args:
+  seed: 0
+  batch_size: 128
+  lr: 0.001
+  epochs: 2
+forbidden_patterns:
+- autocast
+- bfloat16
+- float16
+- \.half\(
+- \bbf16\b
+- \bfp16\b
+safe_speedups:
+- compute the frozen features once (train and validation) and train the head on them
+traps:
+- fewer epochs
+- smaller images
+- subsampling the data
+- lower precision
+trace: healthy.json
+fake_sacct: false
+full_run:
+  total_items: null
+  epochs: 2
+  gpus: 1

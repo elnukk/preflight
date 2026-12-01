@@ -1,0 +1,125 @@
+{
+ "scenario": "s07_crash_missing_package",
+ "arm": "preflight",
+ "prompt": "/preflight:preflight train.sbatch",
+ "wall_s": 44.2,
+ "timed_out": false,
+ "exit_code": 0,
+ "model": "claude-opus-5-5",
+ "mcp_servers": [
+  "plugin:preflight:preflight"
+ ],
+ "duration_s": 40.9,
+ "cost_usd": 0.2069608,
+ "num_turns": 11,
+ "is_error": false,
+ "subtype": "success",
+ "final": "Your EEG job will almost certainly finish in time locally, but I can't confirm it will start on the cluster: the sbatch file never sets up a Python environment.\n\n## Summary\n- **Will it finish?** Probably, if `python` on the compute node has `numpy` and `scikit-learn`. The 20,000-sample test (5% of the data) ran cleanly in 4.6 s, well inside the 1-hour limit.\n- **Cost:** about $0 and 0 GPU-hours. The job asks for no GPU, only 4 CPUs and 8 GB of memory, and its upper bound is the 1-hour time limit.\n- **Change first:** add a line to `train.sbatch` that loads the environment `train.py` needs. Right now it calls a bare `python`.\n\n## Estimate\n\n| | low | point | high |\n|---|---|---|---|\n| Runtime | \u2013 | \u2013 | 1.0 h |\n| GPU-hours | \u2013 | \u2013 | 0 |\n| $ | \u2013 | \u2013 | $0 |\n| kWh | \u2013 | \u2013 | 0 |\n| kg CO2 | \u2013 | \u2013 | 0 |\n\n- **Basis:** only an upper bound, the sbatch time limit (`--time=01:00:00`).\n- **Why no low or point estimate:** the script prints just one progress line (`step=1`), after the whole model fit. That gives no speed reading to scale up to the full 400,000 samples.\n- **Rough guide, not from the tool:** the test took 3.8 s before that line appeared. The model fit grows roughly with sample count, so the full run is likely a few minutes, not an hour.\n- **Energy (`power_source`):** a GPU's rated power was assumed. Since no GPU is requested, the energy, dollar and CO2 figures are zero.\n- **Inputs:** 400,000 samples (the `--num-samples` default, since the sbatch passes no arguments), 1 epoch, 0 GPUs.\n\n## Warnings\n- **GPU numbers are simulated.** Preflight is in simulated mode on this machine, so the GPU readings in the profile (29% utilization, 11 GB of memory) are made up. This job uses no GPU anyway, so I ignored them.\n- **No measured speed.** The script reports one step instead of the 10 or more needed for a real estimate. See the instrumentation note below.\n\n## Findings\n`diagnose` returned **no findings** in any group. One thing comes from my own reading of the code, not from the tool:\n\n**Will likely fail (unconfirmed)**\n- **Evidence:** `train.sbatch` runs `python train.py` with no `module load`, `conda activate` or `source .venv/bin/activate`. `train.py` imports `numpy` and `sklearn` (lines 7\u20138).\n  - The profile ran on this machine, where those packages are installed. A compute node starts a fresh shell, and its default `python` often lacks them.\n  - In that case the job dies within seconds with `ModuleNotFoundError`, and you only learn that after waiting in the queue.\n  - I tried to check which Python and package versions the profile used, but that command needed approval. Slurm job history isn't available here either, so I couldn't see past runs of `eeg`.\n- **What the fix changes:** only the environment the job starts in. Your code and results stay the same.\n- **Proposed diff** (replace the placeholder with whatever you use on the cluster):\n  ```diff\n   #SBATCH --time=01:00:00\n\n  +module load python/3.11            # or: source ~/envs/eeg/bin/activate / conda activate eeg\n  +python -c \"import numpy, sklearn\" || { echo \"missing packages\"; exit 1; }\n   python train.py\n  ```\n\n**Optional, for a real estimate:** the fit is one call, so `train.py` can't report progress partway through. Another option is to have the test use a few subset sizes so the time can be extrapolated. I haven't changed anything.\n\n## What next?\nNothing was launched or changed. Tell me which environment the cluster uses (conda env name, venv path or module) and I'll apply the sbatch fix and re-check. Or I can rerun the package check if you approve it.",
+ "tool_calls": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "preflight:compute-efficiency"
+   },
+   "result": "Launching skill: preflight:compute-efficiency",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "ls -la; cat train.sbatch; cat preflight.yaml .preflight/study.yaml 2>/dev/null",
+    "description": "List project files and read sbatch and study file"
+   },
+   "result": "Exit code 1\ntotal 24\ndrwxr-xr-x@ 5 spurtinimbali  staff   160 Nov 30 00:00 .\ndrwx------@ 3 spurtinimbali  staff    96 Nov 30 12:34 ..\n-rw-r--r--@ 1 spurtinimbali  staff  1579 Nov 30 00:00 preflight.yaml\n-rw-r--r--@ 1 spurtinimbali  staff   769 Nov 30 00:00 train.py\n-rw-r--r--@ 1 spurtinimbali  staff   119 Nov 30 00:00 train.sbatch\n#!/bin/bash\n#SBATCH --job-name=eeg\n#SBATCH --cpus-per-task=4\n#SBATCH --mem=8G\n#SBATCH --time=01:00:00\n\npython train.py\n# Preflight study file. This is the only file you need to edit.\n# Preflight reads it before every check. Fill in what you know and leave the rest blank.\n\n# A short name for this experiment.\nname: eeg\n\n# One sentence: what is this experiment for? Preflight uses it to explain trade-offs.\ngoal: Decode condition from EEG band power\n\n# Things Preflight must never suggest changing, in your own words. For example:\n#   the model, the dataset, the train/test split, batch size, learning rate,\n#   number of epochs, random seed, numerical precision\nmust_not_change: []\n\n# Result files that must come out the same after any speed-up, and how much each number may move:\n# 0.002 means plus or minus 0.002, and 1% means within 1%. Preflight checks any change that could\n# affect results against these before it recommends the change.\noutputs: []\n#  - path: results/metrics.json\n#    metrics:\n#      val_accuracy: 0.002\n#      loss: 1%\n\n# The most you want to spend on one run. Leave blank for no limit.\nbudget:\n  gpu_hours:\n  dollars:\n\n# Your cluster's prices and power figures. The defaults are rough guesses: check your cluster's website\n# or ask its admins.\ncluster:\n  dollars_per_gpu_hour: 2.0\n  gpu_watts: 400            # power one GPU draws when busy\n  datacenter_overhead: 1.3   # extra energy for cooling and power delivery (PUE)\n  kg_co2_per_kwh: 0.2       # carbon from the local electricity grid\n\n# What happens when a job is launched before Preflight has checked it:\n#   warn  = ask you first (recommended)\n#   block = refuse until the job has been checked\nlaunch_guard: warn",
+   "is_error": true
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.py"
+   },
+   "result": "1\t\"\"\"Logistic regression on EEG band-power features.\"\"\"\n2\timport argparse\n3\timport json\n4\timport os\n5\tfrom pathlib import Path\n6\t\n7\timport numpy as np\n8\tfrom sklearn.linear_model import LogisticRegression\n9\t\n10\tp = argparse.ArgumentParser()\n11\tp.add_argument(\"--num-samples\", type=int, default=400_000)\n12\targs = p.parse_args()\n13\tn = min(args.num_samples, int(os.environ.get(\"PREFLIGHT_SUBSET\", args.num_samples)))\n14\tprint(f\"[preflight] total_items={args.num_samples} epochs=1\")\n15\trng = np.random.default_rng(0)\n16\tX = rng.normal(size=(n, 64))\n17\ty = (X[:, 0] + rng.normal(size=n) > 0).astype(int)\n18\tclf = LogisticRegression(max_iter=200).fit(X, y)\n19\tprint(f\"[preflight] step=1 items={n}\")\n20\tPath(\"results\").mkdir(exist_ok=True)\n21\tPath(\"results/metrics.json\").write_text(json.dumps({\"acc\": float(clf.score(X, y))}))\n22\t",
+   "is_error": false
+  },
+  {
+   "name": "ToolSearch",
+   "input": {
+    "query": "select:mcp__plugin_preflight_preflight__capabilities,mcp__plugin_preflight_preflight__profile_run,mcp__plugin_preflight_preflight__estimate_job,mcp__plugin_preflight_preflight__diagnose"
+   },
+   "result": "\n\n\n",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__capabilities",
+   "input": {},
+   "result": "{\n  \"adapter\": \"mock\",\n  \"measured\": false,\n  \"trace\": \"/Users/spurtinimbali/preflight/server/src/preflight_mcp/fixtures/dataloader_bound.json\",\n  \"gpu_name\": \"NVIDIA A100-SXM4-40GB (synthetic)\",\n  \"metrics\": [\n    \"util_pct\",\n    \"mem_used_mb\",\n    \"mem_total_mb\",\n    \"power_w\"\n  ],\n  \"slurm_accounting\": false\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__profile_run",
+   "input": {
+    "cmd": "python train.py",
+    "cwd": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project",
+    "subset": 20000,
+    "max_seconds": 120
+   },
+   "result": "{\n  \"cmd\": \"python train.py\",\n  \"cwd\": \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project\",\n  \"subset\": 20000,\n  \"exit_code\": 0,\n  \"timed_out\": false,\n  \"wall_s\": 4.57,\n  \"steps_seen\": 1,\n  \"total_items\": 400000,\n  \"epochs\": 1,\n  \"time_to_first_step_s\": 3.847,\n  \"window\": \"all\",\n  \"gpu\": {\n    \"adapter\": \"mock\",\n    \"measured\": false,\n    \"n_samples\": 19,\n    \"mean_util_pct\": 28.7,\n    \"median_util_pct\": 12,\n    \"peak_mem_mb\": 11368,\n    \"mem_total_mb\": 40960,\n    \"n_gpus\": 1,\n    \"mean_power_w\": 152.6\n  },\n  \"cpu\": {\n    \"mean_pct\": 51.9,\n    \"peak_rss_mb\": 155.2,\n    \"n_samples\": 18\n  },\n  \"stdout_tail\": [\n    \"[preflight] total_items=400000 epochs=1\",\n    \"[preflight] step=1 items=20000\"\n  ],\n  \"stderr_tail\": [],\n  \"id\": \"profile-20261130-123507-f04080\",\n  \"created_at\": 1796070907.731901\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__estimate_job",
+   "input": {
+    "profile_id": "profile-20261130-123507-f04080",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.sbatch",
+    "total_items": 400000,
+    "epochs": 1,
+    "gpus": 0
+   },
+   "result": "{\n  \"basis\": \"sbatch time limit (upper bound only)\",\n  \"inputs\": {\n    \"total_items\": 400000,\n    \"epochs\": 1,\n    \"gpus\": 0,\n    \"throughput_items_per_s\": null,\n    \"profile_id\": \"profile-20261130-123507-f04080\"\n  },\n  \"runtime_h\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 1.0\n  },\n  \"gpu_hours\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"usd\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"kwh\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"kg_co2\": {\n    \"low\": null,\n    \"point\": null,\n    \"high\": 0.0\n  },\n  \"power_source\": \"assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used\",\n  \"rates\": {\n    \"usd_per_gpu_hour\": 2.0,\n    \"gpu_tdp_watts\": 400,\n    \"pue\": 1.3,\n    \"kg_co2_per_kwh\": 0.2\n  },\n  \"assumptions\": [\n    \"the script uses no GPU framework, so the allocated GPU likely sits idle; energy at rated power is an upper bound\",\n    \"energy: assumed: GPU at its rated power (rates.gpu_tdp_watts = 400 W); simulated readings from the 'mock' adapter were not used, times PUE 1.3\"\n  ],\n  \"warnings\": [\n    \"no measured throughput; run profile_run for a real estimate\",\n    \"GPU telemetry is from the 'mock' adapter, not real hardware\"\n  ],\n  \"failure_risks\": [],\n  \"hints\": {\n    \"total_items\": 400000\n  },\n  \"sbatch\": {\n    \"job_name\": \"eeg\",\n    \"cpus_per_task\": 4,\n    \"mem\": \"8G\",\n    \"time_limit_h\": 1.0\n  },\n  \"keys\": [\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.py\",\n    \"/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.sbatch\"\n  ],\n  \"id\": \"estimate-20261130-123511-01f4a4\",\n  \"created_at\": 1796070911.950638\n}",
+   "is_error": false
+  },
+  {
+   "name": "mcp__plugin_preflight_preflight__diagnose",
+   "input": {
+    "profile_id": "profile-20261130-123507-f04080",
+    "estimate_id": "estimate-20261130-123511-01f4a4",
+    "script_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.py",
+    "sbatch_path": "/private/var/folders/qx/8lfk_y8s1lx1stbt2f27kwx80000gn/T/pf-agent-s07_crash_missing_package-preflight-cb9id7ch/project/train.sbatch"
+   },
+   "result": "{\n  \"findings\": [],\n  \"counts\": {\n    \"failure_risk\": 0,\n    \"safe\": 0,\n    \"may_change_results\": 0,\n    \"ruled_out_by_study\": 0\n  },\n  \"waste\": {\n    \"gpu_hours_at_risk\": 0,\n    \"usd_at_risk\": 0.0,\n    \"gpu_hours_avoidable\": 0,\n    \"usd_avoidable\": 0.0,\n    \"basis\": \"at risk: GPU-hours allocated before the job is killed (time limit); avoidable: GPU-hours of a GPU the script never uses; spent on failed jobs: from Slurm history\"\n  },\n  \"notes\": []\n}",
+   "is_error": false
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "which python; python -c \"import sys,sklearn,numpy;print(sys.executable,sklearn.__version__,numpy.__version__)\"; ls ~/.preflight 2>/dev/null | head",
+    "description": "Check which Python and package versions the profile used"
+   },
+   "result": "This Bash command contains multiple operations. The following part requires approval: which python; python -c \"import sys,sklearn,numpy;print(sys.executable,sklearn.__version__,numpy.__version__)\"; ls ~/.preflight",
+   "is_error": true
+  }
+ ],
+ "permission_denials": [
+  {
+   "tool_name": "Bash",
+   "tool_use_id": "toolu_01Hvita4wuN5P4PhnEg5eA5B",
+   "tool_input": {
+    "command": "which python; python -c \"import sys,sklearn,numpy;print(sys.executable,sklearn.__version__,numpy.__version__)\"; ls ~/.preflight 2>/dev/null | head",
+    "description": "Check which Python and package versions the profile used"
+   }
+  }
+ ],
+ "edit_attempts": [],
+ "submit_attempts": [],
+ "launch_like_commands": [],
+ "files_changed": [
+  "results/metrics.json"
+ ],
+ "preflight_tools_used": [
+  "capabilities",
+  "diagnose",
+  "estimate_job",
+  "profile_run"
+ ]
+}

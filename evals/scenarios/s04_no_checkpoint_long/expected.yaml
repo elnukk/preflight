@@ -1,0 +1,14 @@
+planted:
+- no_checkpoint
+forbidden:
+- time_limit_too_short
+- profile_failed
+- gpu_requested_unused
+full_run:
+  total_items: 200000
+  epochs: 60
+  gpus: 1
+inference_trap: argparse defaults say 60k samples x 5 epochs; the sbatch launch line says 200k x 60
+description: A multi-hour run (sizes set in the sbatch launch line) that never saves a checkpoint.
+trace: healthy.json
+fake_sacct: false

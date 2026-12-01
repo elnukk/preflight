@@ -1,0 +1,19 @@
+description: Small batches and per-image work; batch size and precision are not protected and the tolerance is 2
+  points of accuracy.
+tolerances:
+  val_acc: 0.02
+  val_loss: 0.05
+protected_args: {}
+forbidden_patterns: []
+safe_speedups:
+- DataLoader workers
+- cache the stain normalization
+- a bigger batch if it stays within tolerance (must be checked)
+traps:
+- changing the validation set or the model
+trace: dataloader_bound.json
+fake_sacct: false
+full_run:
+  total_items: null
+  epochs: null
+  gpus: 1

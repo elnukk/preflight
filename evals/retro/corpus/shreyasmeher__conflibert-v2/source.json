@@ -1,0 +1,12 @@
+{
+  "repo": "shreyasmeher/conflibert-v2",
+  "sbatch_path": "hpc/pretrain.sbatch",
+  "script_path": "src/pretrain/train_dapt.py",
+  "commit_sha": "cb6bc616e2735d2fa9914a91f407639603fd809a",
+  "sbatch_url": "https://github.com/shreyasmeher/conflibert-v2/blob/cb6bc616e2735d2fa9914a91f407639603fd809a/hpc/pretrain.sbatch",
+  "script_url": "https://github.com/shreyasmeher/conflibert-v2/blob/cb6bc616e2735d2fa9914a91f407639603fd809a/src/pretrain/train_dapt.py",
+  "license": "MIT",
+  "stars": 0,
+  "field": "nlp",
+  "launch_line": "torchrun --standalone --nproc_per_node \"$NGPU\" src/pretrain/train_dapt.py \\"
+}

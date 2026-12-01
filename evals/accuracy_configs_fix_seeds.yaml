@@ -1,0 +1,34 @@
+# Criterion 3 follow-up: the E10 jobs again with random seeds 1 and 2 (E10 itself used seed 0), as written
+# and with the fix, to see whether the fix's accuracy change is larger than ordinary seed-to-seed variation.
+- {set: fix_orig, name: fix_path_r18_orig_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: path_r18.sbatch, args: --dataset pathmnist --model resnet18 --epochs 5 --seed 1,
+  total_items: null, epochs: 5, subset: 30000, diagnose: true}
+- {set: fix_workers, name: fix_path_r18_workers4_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: path_r18.sbatch, args: --dataset pathmnist --model resnet18 --epochs 5 --num-workers
+    4 --seed 1, total_items: null, epochs: 5, subset: 30000, diagnose: true}
+- {set: fix_orig, name: fix_blood_r18_orig_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: blood_r18.sbatch, args: --dataset bloodmnist --model resnet18 --epochs 20 --seed
+    1, total_items: null, epochs: 20, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_blood_r18_workers4_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: blood_r18.sbatch, args: --dataset bloodmnist --model resnet18 --epochs
+    20 --num-workers 4 --seed 1, total_items: null, epochs: 20, subset: 100000, diagnose: true}
+- {set: fix_orig, name: fix_derma_r18_orig_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: derma_r18.sbatch, args: --dataset dermamnist --model resnet18 --epochs 30 --seed
+    1, total_items: null, epochs: 30, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_derma_r18_workers4_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: derma_r18.sbatch, args: --dataset dermamnist --model resnet18 --epochs
+    30 --num-workers 4 --seed 1, total_items: null, epochs: 30, subset: 100000, diagnose: true}
+- {set: fix_orig, name: fix_organa_r18_orig_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: organa_r18.sbatch, args: --dataset organamnist --model resnet18 --epochs 10 --batch-size
+    256 --seed 1, total_items: null, epochs: 10, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_organa_r18_workers4_seed1, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: organa_r18.sbatch, args: --dataset organamnist --model resnet18 --epochs
+    10 --batch-size 256 --num-workers 4 --seed 1, total_items: null, epochs: 10, subset: 100000, diagnose: true}
+- {set: fix_orig, name: fix_path_r18_orig_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: path_r18.sbatch, args: --dataset pathmnist --model resnet18 --epochs 5 --seed 2,
+  total_items: null, epochs: 5, subset: 30000, diagnose: true}
+- {set: fix_workers, name: fix_path_r18_workers4_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: path_r18.sbatch, args: --dataset pathmnist --model resnet18 --epochs 5 --num-workers
+    4 --seed 2, total_items: null, epochs: 5, subset: 30000, diagnose: true}
+- {set: fix_orig, name: fix_blood_r18_orig_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: blood_r18.sbatch, args: --dataset bloodmnist --model resnet18 --epochs 20 --seed
+    2, total_items: null, epochs: 20, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_blood_r18_workers4_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: blood_r18.sbatch, args: --dataset bloodmnist --model resnet18 --epochs
+    20 --num-workers 4 --seed 2, total_items: null, epochs: 20, subset: 100000, diagnose: true}
+- {set: fix_orig, name: fix_derma_r18_orig_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: derma_r18.sbatch, args: --dataset dermamnist --model resnet18 --epochs 30 --seed
+    2, total_items: null, epochs: 30, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_derma_r18_workers4_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: derma_r18.sbatch, args: --dataset dermamnist --model resnet18 --epochs
+    30 --num-workers 4 --seed 2, total_items: null, epochs: 30, subset: 100000, diagnose: true}
+- {set: fix_orig, name: fix_organa_r18_orig_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: organa_r18.sbatch, args: --dataset organamnist --model resnet18 --epochs 10 --batch-size
+    256 --seed 2, total_items: null, epochs: 10, subset: 100000, diagnose: true}
+- {set: fix_workers, name: fix_organa_r18_workers4_seed2, kind: data-loading, dir: evals/realdata/images, script: train.py, sbatch: organa_r18.sbatch, args: --dataset organamnist --model resnet18 --epochs
+    10 --batch-size 256 --num-workers 4 --seed 2, total_items: null, epochs: 10, subset: 100000, diagnose: true}

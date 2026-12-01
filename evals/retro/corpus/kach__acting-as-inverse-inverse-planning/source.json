@@ -1,0 +1,12 @@
+{
+  "repo": "kach/acting-as-inverse-inverse-planning",
+  "sbatch_path": "gridworld/i2p.sbatch",
+  "script_path": "gridworld/i2p.py",
+  "commit_sha": "5b31902bde406493b835c5b6af683d1e3c3baf62",
+  "sbatch_url": "https://github.com/kach/acting-as-inverse-inverse-planning/blob/5b31902bde406493b835c5b6af683d1e3c3baf62/gridworld/i2p.sbatch",
+  "script_url": "https://github.com/kach/acting-as-inverse-inverse-planning/blob/5b31902bde406493b835c5b6af683d1e3c3baf62/gridworld/i2p.py",
+  "license": null,
+  "stars": 20,
+  "field": "psych",
+  "launch_line": "python i2p.py\\"
+}

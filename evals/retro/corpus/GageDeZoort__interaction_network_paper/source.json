@@ -1,0 +1,12 @@
+{
+  "repo": "GageDeZoort/interaction_network_paper",
+  "sbatch_path": "train_job.slurm",
+  "script_path": "run_interaction_network.py",
+  "commit_sha": "45d313611009b38b2d17b5d20d51ae6a80ebf4a4",
+  "sbatch_url": "https://github.com/GageDeZoort/interaction_network_paper/blob/45d313611009b38b2d17b5d20d51ae6a80ebf4a4/train_job.slurm",
+  "script_url": "https://github.com/GageDeZoort/interaction_network_paper/blob/45d313611009b38b2d17b5d20d51ae6a80ebf4a4/run_interaction_network.py",
+  "license": null,
+  "stars": 21,
+  "field": "physics",
+  "launch_line": "python run_interaction_network.py --epochs=200 --lr=0.005 --gamma=0.9 --pt=1 --step-size=10 --construction=heptrkx_plus_pyg"
+}

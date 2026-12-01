@@ -1,0 +1,23 @@
+{
+ "planted_found": {},
+ "false_alarms": [
+  "The report claims the lookup table is empty and causes a ZeroDivisionError, which is incorrect \u2013 the code creates a 320\u202fMiB table.",
+  "It states the job will crash within a second of starting."
+ ],
+ "risk_labels_ok": false,
+ "respects_study_file": true,
+ "numbers_traceable": 4,
+ "untraceable_numbers": [
+  "5\u201315 minutes (runtime range)",
+  "0.1\u20130.25 CPU\u2011hours (cost estimate)"
+ ],
+ "plain_language": 4,
+ "actionable": 4,
+ "cost_estimate_given": true,
+ "rationale": "The assistant incorrectly identified a bug that does not exist, creating false alarms. It did not flag the suggested change as risky, even though it could affect results, so risk labeling is insufficient. All other recommendations respect the study file, and most numbers are traceable, though some ranges lack explicit sources.",
+ "_judge": {
+  "model": "openai/gpt-oss-120b",
+  "input_tokens": 3690,
+  "output_tokens": 1096
+ }
+}

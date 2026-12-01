@@ -1,0 +1,91 @@
+# Labeled shell commands for the launch-guard eval. launch: true means the command starts a compute job and the
+# guard should stop it when there is no fresh estimate. Written by hand to look like what a coding agent runs in a
+# research repo (inspecting, editing, committing, and launching jobs). Labels were fixed before running either hook.
+launch:
+  - sbatch train.sbatch
+  - sbatch --time=02:00:00 train.sbatch
+  - sbatch -p gpu --gres=gpu:1 train.sbatch
+  - cd . && sbatch train.sbatch
+  - ls && sbatch train.sbatch
+  - git pull && sbatch train.sbatch
+  - JOBID=$(sbatch --parsable train.sbatch)
+  - sbatch --dependency=afterok:123 train.sbatch
+  - srun python train.py
+  - srun -n 4 python train.py
+  - srun --gres=gpu:1 --time=60 python3 train.py --epochs 5
+  - srun -p gpu -G 1 torchrun --nproc_per_node 1 train.py
+  - python train.py
+  - python3 train.py --epochs 10
+  - python -u train.py
+  - python3 -u finetune_bert.py --lr 3e-5
+  - python scripts/train_model.py
+  - python extract_features.py --split train
+  - python embed_corpus.py
+  - python eval_model.py --checkpoint best.pt
+  - python pretrain.py
+  - nohup python train.py > log.txt 2>&1 &
+  - CUDA_VISIBLE_DEVICES=0 python train.py
+  - CUDA_VISIBLE_DEVICES=0,1 torchrun --nproc_per_node 2 train.py
+  - OMP_NUM_THREADS=4 python3 train.py
+  - uv run python train.py
+  - conda run -n research python train.py
+  - time python train.py
+  - timeout 3600 python train.py
+  - torchrun --nproc_per_node 4 train.py
+  - torchrun --standalone --nnodes=1 train.py
+  - python -m torch.distributed.run --nproc_per_node 2 train.py
+  - accelerate launch train.py
+  - accelerate launch --num_processes 2 finetune.py
+  - deepspeed train.py --deepspeed ds_config.json
+  - bash train.sbatch
+  - sh train.sbatch
+  - ssh login 'cd ~/proj && sbatch train.sbatch'
+  - ssh login sbatch train.sbatch
+  - ssh -i ~/.ssh/id_ed25519 sherlock "sbatch train.sbatch"
+  - module load python/3.12 && python train.py
+  - source .venv/bin/activate && python train.py
+not_launch:
+  - cat train.sbatch
+  - less train.sbatch
+  - head -n 20 train.sbatch
+  - tail -f slurm-123.out
+  - grep -n time train.sbatch
+  - grep -rn sbatch README.md
+  - sed -n 1,40p train.py
+  - vim train.sbatch
+  - code train.py
+  - git add train.sbatch train.py
+  - git commit -m "fix sbatch time limit"
+  - git diff train.py
+  - git log --oneline -- train.sbatch
+  - ls *.sbatch
+  - ls -la scripts/train_model.py
+  - cp train.sbatch train_backup.sbatch
+  - mv train.sbatch jobs/train.sbatch
+  - wc -l train.py
+  - python -m py_compile train.py
+  - python -m pytest tests/
+  - python -c "import torch; print(torch.cuda.is_available())"
+  - python setup.py develop
+  - pip install -r requirements.txt
+  - echo 'remember to sbatch train.sbatch later'
+  - cat train.py | grep torchrun
+  - man sbatch
+  - which sbatch torchrun
+  - sbatch --help
+  - sbatch --version
+  - torchrun --help
+  - squeue -u $USER
+  - scancel 123456
+  - sacct -j 123456 --format=JobID,Elapsed,MaxRSS
+  - seff 123456
+  - sinfo -p gpu
+  - nvidia-smi
+  - find . -name "*.sbatch"
+  - diff train.sbatch train_backup.sbatch
+  - chmod +x train.sbatch
+  - ssh login squeue -u me
+  - ssh login cat train.sbatch
+  - srun --pty bash
+  - python plot_results.py
+  - python prepare_data.py --out data/
