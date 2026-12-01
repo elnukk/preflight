@@ -2,13 +2,12 @@
 
 What runs (each task in its own container with one GPU, in parallel):
   1. tests       the server test suite on real hardware (NVML / nvidia-smi adapters were untested before);
-  2. accuracy    profile a subset -> estimate -> run the full job and time it, for
-                   - the 8 benchmark/scenario jobs in evals/accuracy_configs_gpu.yaml, and
-                   - 14 real-data jobs on 8 public datasets from non-computational fields
-                     (evals/accuracy_configs_realdata.yaml: medical imaging, satellite images, sleep EEG,
-                     psychology and social-science text), which are also diagnosed;
-  3. traces      a real telemetry recording of each GPU scenario (preflight-record), used to
-                 replace the synthetic traces in the scenario and agent evals (--traces real_L4).
+  2. accuracy    profile a subset -> estimate -> run the full job and time it, for 14 real-data jobs on 8 public
+                 datasets from non-computational fields (evals/accuracy_configs_realdata.yaml: medical imaging,
+                 satellite images, sleep EEG, psychology and social-science text); each is also diagnosed;
+  3. traces      (only with --traces) a real telemetry recording of each GPU scenario (preflight-record), which
+                 can replace the synthetic traces in the scenario and agent evals (--traces real_L4). Off by
+                 default: each real-data job already saves its own real GPU readings in its accuracy row.
 Before that, a CPU-only step downloads the public datasets once into the Modal volume `preflight-data`.
 
 Results are written back locally: evals/results/accuracy_gpu-<GPU>.json, evals/results/modal_gpu-<GPU>.log and
@@ -16,11 +15,13 @@ evals/traces/real_<GPU>/<job>.json.
 
 Cost control: one GPU per task, a 30-minute ceiling per task. Use your own workspace (not a class one):
 
-    MODAL_PROFILE=spurtinimbali modal run evals/modal_gpu.py                 # everything, L4 GPUs
-    MODAL_PROFILE=spurtinimbali modal run evals/modal_gpu.py --only real     # only tasks whose name contains "real"
-    MODAL_PROFILE=spurtinimbali modal run evals/modal_gpu.py --gpu T4        # cheaper, slower
+    MODAL_PROFILE=snimbali modal run evals/modal_gpu.py                 # tests + 14 real-data jobs, L4 GPUs
+    MODAL_PROFILE=snimbali modal run evals/modal_gpu.py --traces        # also record the 8 scenario traces
+    MODAL_PROFILE=snimbali modal run evals/modal_gpu.py --only real     # only tasks whose name contains "real"
+    MODAL_PROFILE=snimbali MODAL_GPU=T4 modal run evals/modal_gpu.py    # cheaper, slower
 """
 import json
+import os
 import re
 import sys
 import time
@@ -29,8 +30,11 @@ from pathlib import Path
 import modal
 
 REPO = Path(__file__).resolve().parent.parent
+GPU = os.environ.get("MODAL_GPU", "L4")  # GPU type for every task, e.g. MODAL_GPU=T4
 EVALS = REPO / "evals"
-CONFIGS = ["evals/accuracy_configs_gpu.yaml", "evals/accuracy_configs_realdata.yaml"]
+# Only the real-data jobs run here. The 8 synthetic benchmark jobs (evals/accuracy_configs_gpu.yaml) were dropped:
+# they repeat the laptop accuracy eval on made-up data. Add that file back to this list to include them.
+CONFIGS = ["evals/accuracy_configs_realdata.yaml"]
 GPU_SCENARIOS = ["s02_gpu_unused", "s03_dataloader_bound", "s04_no_checkpoint_long", "s05_slow_startup_features",
                  "s09_over_budget_config", "s12_fp32_trap", "s14_clean_gpu", "s15_history_failures"]
 HF_JOBS = ("real_goemo", "real_tweets", "real_embed")  # jobs that read Hugging Face data and models
@@ -61,7 +65,7 @@ def prepare() -> str:
     return "\n".join(line for line in out.stdout.splitlines() if "ready" in line)
 
 
-@app.function(gpu="L4", cpu=4.0, memory=16384, volumes={"/data": data}, timeout=30 * 60)
+@app.function(gpu=GPU, cpu=4.0, memory=16384, volumes={"/data": data}, timeout=30 * 60)
 def gpu_task(task: dict) -> dict:
     import os
     import subprocess
@@ -105,14 +109,18 @@ def config_names(path: str) -> list[str]:
 
 
 @app.local_entrypoint()
-def main(gpu: str = "L4", only: str = "", skip_prepare: bool = False):
+def main(only: str = "", skip_prepare: bool = False, traces: bool = False, configs: str = "", tag: str = ""):
+    """--configs a.yaml,b.yaml replaces the default job list; --tag names a separate output file."""
+    gpu = GPU
+    config_files = configs.split(",") if configs else CONFIGS
     sys.path.insert(0, str(EVALS))
     from acc_summary import summarize
 
     tasks = [{"kind": "tests", "name": "tests"}]
-    tasks += [{"kind": "accuracy", "name": n, "configs": c} for c in CONFIGS for n in config_names(c)]
-    tasks += [{"kind": "trace", "name": s, "dir": f"/preflight/evals/scenarios/{s}/project", "subset": 20000}
-              for s in GPU_SCENARIOS]
+    tasks += [{"kind": "accuracy", "name": n, "configs": c} for c in config_files for n in config_names(c)]
+    if traces:
+        tasks += [{"kind": "trace", "name": s, "dir": f"/preflight/evals/scenarios/{s}/project", "subset": 20000}
+                  for s in GPU_SCENARIOS]
     tasks = [t for t in tasks if only in t["name"]]
     print(f"{len(tasks)} GPU tasks on {gpu}: " + ", ".join(f"{t['kind']}:{t['name']}" for t in tasks), flush=True)
 
@@ -124,10 +132,10 @@ def main(gpu: str = "L4", only: str = "", skip_prepare: bool = False):
     traces_dir = EVALS / "traces" / f"real_{gpu}"
     results.mkdir(parents=True, exist_ok=True)
     traces_dir.mkdir(parents=True, exist_ok=True)
-    acc_path = results / f"accuracy_gpu-{gpu}.json"
+    acc_path = results / f"accuracy_gpu-{gpu}{tag}.json"
     rows = {r["name"]: r for r in json.loads(acc_path.read_text())["rows"]} if acc_path.exists() else {}
     log = [f"run {time.strftime('%Y-%m-%d %H:%M')} on {gpu}"]
-    for res in gpu_task.with_options(gpu=gpu).map(tasks, order_outputs=False, return_exceptions=True):
+    for res in gpu_task.map(tasks, order_outputs=False, return_exceptions=True):
         if isinstance(res, BaseException):
             print(f"  task failed: {res!r}", flush=True)
             log.append(f"== failed task ==\n{res!r}")
@@ -152,7 +160,7 @@ def main(gpu: str = "L4", only: str = "", skip_prepare: bool = False):
 
     if rows:
         ordered = sorted(rows.values(), key=lambda r: (r.get("set", ""), r["name"]))
-        summary = summarize(ordered, f"gpu-{gpu}")
+        summary = summarize(ordered, f"gpu-{gpu}{tag}")
         acc_path.write_text(json.dumps({"summary": summary, "rows": ordered}, indent=1))
         print(json.dumps(summary, indent=1))
-    (results / f"modal_gpu-{gpu}.log").write_text("\n\n".join(log) + "\n")
+    (results / f"modal_gpu-{gpu}{tag}.log").write_text("\n\n".join(log) + "\n")
