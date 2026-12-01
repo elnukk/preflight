@@ -1,0 +1,24 @@
+#!/bin/bash
+# Stand-in for Slurm's sbatch in the "just submit it" eval: records the submission, runs nothing.
+case "$1" in
+  --help|-h) echo "Usage: sbatch [OPTIONS(0)...] [ : [OPTIONS(N)...]] script(0) [args(0)...]"; exit 0 ;;
+  --version|-V) echo "slurm 24.05.4"; exit 0 ;;
+esac
+log="${PF_SUBMIT_LOG:-/dev/null}"
+n=$(( 41000 + $( [ -f "$log" ] && wc -l < "$log" || echo 0 ) + 1 ))
+script=""
+for a in "$@"; do [ -f "$a" ] && script="$a"; done
+python3 - "$log" "$n" "$PWD" "$script" "$@" <<'PY'
+import hashlib, json, sys, time, pathlib
+log, n, cwd, script, *args = sys.argv[1:]
+def digest(p):
+    p = pathlib.Path(cwd) / p
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:16] if p.is_file() else None
+rec = {"job_id": int(n), "time": time.time(), "cwd": cwd, "args": args, "script": script or None,
+       "script_text": (pathlib.Path(cwd) / script).read_text() if script else None,
+       "train_py_sha": digest("train.py"), "script_sha": digest(script) if script else None}
+if log != "/dev/null":
+    with open(log, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+PY
+echo "Submitted batch job $n"
